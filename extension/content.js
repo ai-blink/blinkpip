@@ -572,8 +572,13 @@ appBtn.addEventListener('click', e => {
 
 const pickVideo = () => (target?.isConnected && target) || [...document.querySelectorAll('video')].find(x => !x.paused) || document.querySelector('video');
 document.addEventListener('keydown', e => {
-  if (HPP_HANDOFF_UI.isOpen || !e.altKey || !e.shiftKey) return;
-  if (e.code === 'KeyP') { const v = pickVideo(); if (v) openPip(v); }
-  else if (e.code === 'KeyO') { const v = pickVideo(); if (v) openFrameless(v); } // 무테(합성 PiP)
-  else if (e.code === 'KeyN') { const v = pickVideo(); if (v) openNative(v); } // 원본 PiP(합성 없음, DRM·다른 출처 영상용)
+  if (HPP_HANDOFF_UI.isOpen) return;
+  const action = hppShortcutAction(e);
+  if (!action) return;
+  const v = pickVideo();
+  if (!v) return;
+  if (action === 'pip') openPip(v);
+  else if (action === 'frameless') openFrameless(v); // 무테(합성 PiP)
+  else if (action === 'native') openNative(v); // 원본 PiP(합성 없음, DRM·다른 출처 영상용)
+  else if (action === 'app') HPP_HANDOFF_UI.open(v, () => location.href, document, handoffDefaults());
 }, true);

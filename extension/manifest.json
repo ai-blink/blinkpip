@@ -25,6 +25,7 @@
         "bar-ui.js",
         "handoff.js",
         "handoff-ui.js",
+        "shortcuts.js",
         "content.js"
       ],
       "run_at": "document_idle",
