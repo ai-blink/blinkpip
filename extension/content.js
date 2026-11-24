@@ -582,3 +582,13 @@ document.addEventListener('keydown', e => {
   else if (action === 'native') openNative(v); // 원본 PiP(합성 없음, DRM·다른 출처 영상용)
   else if (action === 'app') HPP_HANDOFF_UI.open(v, () => location.href, document, handoffDefaults());
 }, true);
+
+// 툴바 팝업의 «이 탭 영상 앱으로 보내기» 요청(맨 위 프레임만 응답)
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  let v = null;
+  // video는 종류·발신자·프레임·열림 검사를 통과한 뒤에만 읽는다(다른 메시지에 DOM 조회를 더하지 않는다)
+  const r = hppHandoffRequest(msg, sender, { extensionId: chrome.runtime.id, inIframe: IN_IFRAME, isOpen: HPP_HANDOFF_UI.isOpen, get video() { return v = pickVideo(); } });
+  if (!r) return;
+  if (r.open) HPP_HANDOFF_UI.open(v,() => location.href, document, handoffDefaults());
+  sendResponse(r.open ? { ok: true } : r);
+});

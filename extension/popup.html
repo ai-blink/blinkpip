@@ -10,10 +10,15 @@
   h1{margin:0 0 10px;font-size:13px;font-weight:600}
   h1.sub{margin:14px 0 8px}
   p{margin:10px 0 0;font-size:11px;opacity:.7;line-height:1.5}
+  #send{width:100%;padding:7px 10px;border:1px solid #444;border-radius:6px;background:#2a2a30;color:#eee;font:inherit;cursor:pointer}
+  #send:hover{background:#34343c}
+  #send-status{margin:6px 0 12px;min-height:1em;font-size:11px;line-height:1.5;color:#ffb4a8;opacity:1}
 </style>
 <style id="form-css"></style>
 </head>
 <body>
+<button id="send" type="button">이 탭 영상 앱으로 보내기</button>
+<p id="send-status" role="status"></p>
 <h1>자막·재생 설정</h1>
 <div id="form"></div>
 <h1 class="sub">앱으로 보낼 때 처음 선택</h1>
