@@ -28,7 +28,7 @@ class Element {
   }
   set innerHTML(_) { throw new Error('page-controlled HTML must not be used'); }
 }
-function fixture(pageUrl = 'https://example.test/watch', currentSrc = 'https://example.test/video.mp4') {
+function fixture(pageUrl = 'https://example.test/watch', currentSrc = 'https://example.test/video.mp4', defaults, mutate) {
   const doc = { nodes: [], createElement(tag) { return new Element(this, tag); }, createTextNode(text) { const n = new Element(this, 'text'); n.textContent = text; return n; }, activeElement: null };
   doc.documentElement = new Element(doc, 'html'); doc.documentElement.connect(true);
   doc.defaultView = new Element(doc, 'window'); doc.defaultView.closed = false;
@@ -36,7 +36,8 @@ function fixture(pageUrl = 'https://example.test/watch', currentSrc = 'https://e
   const video = { isConnected: true, currentSrc, currentTime: 12, playbackRate: 1.25, textTracks: [track], querySelectorAll: () => [{ track, src: 'https://example.test/ko.vtt' }], pause() { throw new Error('source must not be paused'); } };
   const context = { HPP_HANDOFF: h, document: doc };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'handoff-ui.js'), 'utf8') + '\nthis.api = HPP_HANDOFF_UI;', context);
-  context.api.open(video, pageUrl, doc);
+  mutate?.(video);
+  context.api.open(video, pageUrl, doc, defaults);
   const get = predicate => doc.nodes.find(n => n.isConnected && predicate(n));
   return { doc, video, api: context.api, get, option: key => get(n => n.dataset.option === key), launch: get(n => n.tagName === 'A'), panel: get(n => n.tagName === 'SECTION') };
 }
@@ -100,4 +101,20 @@ test('replacing a dialog removes its old pagehide listener', () => {
   f.doc.defaultView.fire('pagehide'); assert.equal(f.api.isOpen, false);
 });
 test('Escape closes owned dialog', () => { const f = fixture(); f.panel.fire('keydown', { key: 'Escape' }); assert.equal(f.api.isOpen, false); });
+test('initial defaults object sets checkbox state and link query', () => {
+  const f = fixture(undefined, undefined, { time: false, subtitle: true, speed: true, pip: true });
+  assert.equal(f.option('time').checked, false);
+  for (const k of ['subtitle', 'speed', 'pip']) assert.equal(f.option(k).checked, true);
+  const q = new URL(f.launch.href).searchParams;
+  assert.equal(q.has('t'), false); assert.equal(q.get('speed'), '1.25'); assert.equal(q.get('pip'), '1'); assert.ok(q.has('sub'));
+});
+test('non-boolean defaults fall back to fixed values', () => {
+  const f = fixture(undefined, undefined, { time: 'no', subtitle: 1, speed: null });
+  assert.equal(f.option('time').checked, true);
+  for (const k of ['subtitle', 'speed', 'pip']) assert.equal(f.option(k).checked, false);
+});
+test('defaults on but unusable options stay off and disabled', () => {
+  const f = fixture(undefined, undefined, { time: true, subtitle: true, speed: false, pip: false }, v => { v.currentTime = NaN; v.querySelectorAll = () => []; });
+  for (const k of ['time', 'subtitle']) { assert.equal(f.option(k).checked, false); assert.equal(f.option(k).disabled, true); }
+});
 console.log(`PASS ${passed} handoff dialog behavior checks (DOM double, not browser verification)`);

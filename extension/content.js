@@ -7,6 +7,7 @@
 'use strict';
 
 let settings = { ...HPP_DEFAULTS };
+const handoffDefaults = () => ({ time: settings.handoffTime, subtitle: settings.handoffSubtitle, speed: settings.handoffSpeed, pip: settings.handoffPip });
 const settingsListeners = new Set(); // 설정이 바뀔 때 열려 있는 창을 다시 맞추는 콜백
 const fireSettings = () => settingsListeners.forEach(f => { try { f(); } catch (e) { console.warn('[Hybrid PiP]', e); } });
 try {
@@ -186,7 +187,7 @@ function buildPip(win, video, cleanups) {
   sendApp.addEventListener('click', e => {
     if (!e.isTrusted) return;
     e.stopPropagation(); e.preventDefault();
-    HPP_HANDOFF_UI.open(video, () => location.href, doc);
+    HPP_HANDOFF_UI.open(video, () => location.href, doc, handoffDefaults());
   });
   const ui = buildBar(doc, makeLocalPlayer(video), {
     seekSeconds: () => settings.seekSeconds,
@@ -565,7 +566,7 @@ btn2.addEventListener('click', e => { if (!e.isTrusted) return; e.stopPropagatio
 appBtn.addEventListener('click', e => {
   if (!e.isTrusted) return;
   e.stopPropagation(); e.preventDefault();
-  if (target) HPP_HANDOFF_UI.open(target, () => location.href);
+  if (target) HPP_HANDOFF_UI.open(target, () => location.href, document, handoffDefaults());
   hideBtns();
 });
 

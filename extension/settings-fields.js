@@ -6,6 +6,8 @@ const HPP_DEFAULTS = {
   lines: 2,        // 표시할 자막 줄 수(1~5)
   bgAlpha: 0.5,    // 자막 배경 불투명도(0 = 완전 투명)
   subPos: 'below', // 'below' = 영상 아래 칸, 'overlay' = 영상 위
+  // «앱으로 보내기» 대화상자의 처음 체크 상태(대화상자에서 바꿔도 저장하지 않는다)
+  handoffTime: true, handoffSubtitle: false, handoffSpeed: false, handoffPip: false,
 };
 
 const HPP_FIELDS = [
@@ -16,6 +18,14 @@ const HPP_FIELDS = [
   { key: 'outline', label: '외곽선', type: 'check' },
   { key: 'subPos', label: '자막 위치', type: 'select', options: [['below', '영상 아래'], ['overlay', '영상 위']] },
   { key: 'seekSeconds', label: '건너뛰기(초)', type: 'range', min: 1, max: 60, step: 1, unit: '초' },
+];
+
+// 툴바 팝업에만 그리는 «앱으로 보낼 때 처음 선택» 항목.
+const HPP_HANDOFF_FIELDS = [
+  { key: 'handoffTime', label: '보던 위치', type: 'check' },
+  { key: 'handoffSubtitle', label: '자막 파일 주소', type: 'check' },
+  { key: 'handoffSpeed', label: '재생 속도', type: 'check' },
+  { key: 'handoffPip', label: 'PIP로 바로 시작', type: 'check' },
 ];
 
 const HPP_FORM_CSS = `
@@ -43,13 +53,13 @@ function makeSettingsSaver(settings, delay = 60) {
 }
 
 // onChange(key, value): 값이 바뀌는 즉시. onCommit(): 조작이 끝났을 때(저장 시점).
-function buildSettingsForm(doc, settings, onChange, onCommit) {
+function buildSettingsForm(doc, settings, onChange, onCommit, fields = HPP_FIELDS) {
   const root = doc.createElement('div');
   root.className = 'hpp-form';
   const refreshers = [];
   const mk = (tag, props = {}) => Object.assign(doc.createElement(tag), props);
 
-  for (const f of HPP_FIELDS) {
+  for (const f of fields) {
     const name = mk('span', { className: 'hpp-name', textContent: f.label });
     const val = mk('span', { className: 'hpp-val' });
     let ctl;

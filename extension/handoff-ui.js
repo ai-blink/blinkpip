@@ -3,7 +3,8 @@
 const HPP_HANDOFF_UI = (() => {
   let active = null;
   let dismissActive = null;
-  function open(video, pageUrl, doc = document) {
+  // defaults: {time, subtitle, speed, pip} 처음 체크 상태. 불리언이 아닌 값은 기존 고정값을 쓴다.
+  function open(video, pageUrl, doc = document, defaults) {
     dismissActive?.();
     const host = doc.createElement('div');
     host.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#0009';
@@ -15,7 +16,8 @@ const HPP_HANDOFF_UI = (() => {
     const panel = mk('section'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', '앱으로 보내기');
     panel.append(mk('h2', '앱으로 보내기'), mk('p', '선택한 영상의 주소와 아래에서 고른 정보만 보냅니다. 브라우저 로그인 정보는 전달하지 않습니다.'));
     const options = {};
-    for (const [key, label, checked] of [['time', '보던 위치', true], ['subtitle', '자막 파일 주소 (찾은 경우)', false], ['speed', '재생 속도', false], ['pip', 'PIP로 바로 시작', false]]) {
+    for (const [key, label, fixed] of [['time', '보던 위치', true], ['subtitle', '자막 파일 주소 (찾은 경우)', false], ['speed', '재생 속도', false], ['pip', 'PIP로 바로 시작', false]]) {
+      const checked = typeof defaults?.[key] === 'boolean' ? defaults[key] : fixed;
       const line = mk('label'); const input = mk('input'); input.type = 'checkbox'; input.checked = checked; input.dataset.option = key;
       line.append(input, doc.createTextNode(label)); panel.append(line); options[key] = input;
     }
