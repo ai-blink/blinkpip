@@ -1,4 +1,4 @@
-# blinkpip 확장 (시험판 0.5.0)
+# blinkpip 확장 (시험판 0.5.1)
 
 Chrome/Edge 116+ 확장. 영상 위에 마우스를 올리면 PiP 버튼과 **앱으로** 버튼이 뜬다. iframe 안에서는 지원하지 않는 PiP+ 버튼을 숨긴다.
 
@@ -63,11 +63,14 @@ Chrome/Edge 116+ 확장. 영상 위에 마우스를 올리면 PiP 버튼과 **�
 | `settings-fields.js` | 설정 기본값·항목·폼 생성기·저장기 |
 | `popup.html`, `popup.js` | 툴바 설정 팝업 |
 | `background.js` | 컨트롤 창 열기·닫기, "원래 탭 앞으로" |
+| `shortcuts.js` | 단축키(`Alt+Shift+P/O/N/A`) 판정 |
 | `handoff.js` | 전달 DTO·주소 검증, 선택 영상/자막 추출, protocol 링크 생성 |
 | `handoff-request.js` | 팝업의 «이 탭 영상 앱으로 보내기» 메시지를 받아도 되는지 판정(출처·iframe·이미 열림·영상 없음) |
 | `handoff-ui.js` | 선택 영상의 전달 옵션·미리보기·실제 링크 클릭 대화상자 |
 | `test/subfeed.test.js` | 자막 병합 12개 시나리오: `node extension/test/subfeed.test.js` |
 | `test/handoff.test.js`, `test/handoff-ui.test.js` | 공개 주소·DTO·문자 인코딩·옵션·클릭 흐름 검사. UI 검사는 DOM 대역으로 실제 브라우저 검증과 구분 |
+| `test/handoff-request.test.js`, `test/shortcuts.test.js` | 팝업 요청 판정·단축키 판정 검사 |
+| `test/background.test.js`, `test/bar-ui.test.js`, `test/popup.test.js`, `test/settings-fields.test.js`, `test/manifest.test.js` | background·재생 줄·팝업·설정 항목·manifest 검사 |
 | `test/fixtures/handoff-contract.json` | 앱과 확장의 공통 계약 사례. raw transport 파싱 사례는 앱 검사 범위 |
 
 검사: `node --test extension/test/*.test.js`. 실제 확장 로딩·외부 앱 확인·앱 재생은 별도 Windows 게스트 검증 대상이다.
