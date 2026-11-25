@@ -67,4 +67,34 @@ test('ambiguous hidden tracks are not guessed', () => {
   const video = { isConnected: true, textTracks: [a, b], querySelectorAll: () => [{ track: a, src: 'https://example.test/a.vtt' }] };
   assert.equal(h.videoSnapshot(video, 'https://example.test/page').subtitleSrc, undefined);
 });
+test('edge: userinfo, fragment, signed query, bad percent, scheme', () => {
+  const bad = ['https://user@example.test/v.mp4', 'https://user:pw@example.test/v.mp4', 'https://example.test/v.mp4#t=1',
+    'https://example.test/v.mp4?X-Amz-Signature=abc', 'https://example.test/v.mp4?token=abc', 'https://example.test/v.mp4?sig=abc',
+    'https://example.test/%zz.mp4', 'https://example.test/v%.mp4', 'https://example.test/v.mp4?a=%',
+    'ftp://example.test/v.mp4', 'javascript:alert(1)', 'file:///c:/v.mp4', 'data:video/mp4;base64,AAAA', 'blob:https://example.test/x', 'hybridpip://play/'];
+  for (const url of bad) assert.equal(h.publicUrl(url).ok, false, url);
+});
+test('edge: 4096-byte boundary with multibyte text', () => {
+  const base = 'https://example.test/';
+  const ascii = base + 'a'.repeat(4096 - base.length);
+  assert.equal(h.publicUrl(ascii).ok, true);
+  assert.equal(h.publicUrl(ascii + 'a').ok, false);
+  const kr = base + '가'.repeat(Math.floor((4096 - base.length) / 3));
+  const fill = 4096 - Buffer.byteLength(kr);
+  assert.equal(Buffer.byteLength(kr + 'a'.repeat(fill)), 4096);
+  assert.equal(h.publicUrl(kr + 'a'.repeat(fill + 1)).ok, false);
+  // 정규화(퍼센트 인코딩) 뒤 길이 제한: 가 1글자 = href 9바이트. raw는 4,096 아래여도 href가 넘으면 거부한다.
+  const pad = 4096 - Buffer.byteLength(base + 'a'.repeat(0)) - 9 * 100;
+  const exact = h.publicUrl(base + '가'.repeat(100) + 'a'.repeat(pad));
+  assert.equal(exact.ok, true);
+  assert.equal(Buffer.byteLength(exact.value), 4096);
+  assert.ok(Buffer.byteLength(base + '가'.repeat(100) + 'a'.repeat(pad)) < 4096);
+  assert.equal(h.publicUrl(base + '가'.repeat(100) + 'a'.repeat(pad + 1)).ok, false);
+});
+test('edge: port, IPv6, uppercase host and scheme', () => {
+  assert.equal(h.publicUrl('https://example.test:8443/v.mp4').value, 'https://example.test:8443/v.mp4');
+  assert.equal(h.publicUrl('http://[::1]:8080/v.mp4').value, 'http://[::1]:8080/v.mp4');
+  assert.equal(h.publicUrl('http://127.0.0.1:3001/v.mp4').ok, true);
+  assert.equal(h.publicUrl('HTTPS://EXAMPLE.TEST/V.mp4').value, 'https://example.test/V.mp4');
+});
 console.log(`PASS ${passed} handoff preparation checks (pure JS; no browser launch)`);
