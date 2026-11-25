@@ -102,6 +102,59 @@ test('seek 후 reset 하면 처음부터', () => {
   assert.deepEqual(f.get(5), []);
 });
 
+test('경계: 빈 입력만 들어오면 비어 있다', () => {
+  const f = makeSubFeed();
+  push(f, []);
+  push(f, [], 3000);
+  assert.deepEqual(f.get(5), []);
+  assert.deepEqual(f.get(0), []);
+});
+
+test('경계: 같은 줄이 계속 반복돼도 한 번만 남는다', () => {
+  const f = makeSubFeed();
+  push(f, ['A1']);
+  push(f, ['A1']);
+  push(f, ['A1']);
+  assert.deepEqual(f.get(5), ['A1']);
+});
+
+test('경계: 기록은 20줄을 넘기지 않고 가장 최근 줄을 남긴다', () => {
+  const f = makeSubFeed();
+  for (let i = 0; i < 40; i++) push(f, [`줄${i}`, `줄${i + 1}`]);
+  const all = f.get(100);
+  assert.equal(all.length, 20);
+  assert.equal(all[all.length - 1], '줄40');
+  assert.equal(all[0], '줄21');
+});
+
+test('경계: 끝 공백만 바뀌어도 줄이 중복되지 않는다', () => {
+  const f = makeSubFeed();
+  push(f, ['hello world']);
+  push(f, ['hello world ']);
+  assert.equal(f.get(5).length, 1);
+  assert.equal(f.get(5)[0].trim(), 'hello world');
+});
+
+test('경계: 앞 줄이 사라지고 새 줄이 붙으면 롤업으로 이어진다', () => {
+  const f = makeSubFeed();
+  push(f, ['A1', 'A2']);
+  push(f, ['A2', 'A3']);
+  push(f, ['A3', 'A4']);
+  assert.deepEqual(f.get(5), ['A1', 'A2', 'A3', 'A4']);
+});
+
+test('경계: 연속 갱신 뒤 같은 입력이 이어지면 결과가 안정된다', () => {
+  const f = makeSubFeed();
+  push(f, ['D1 hello']);
+  push(f, ['D1 hello world']);
+  push(f, ['D1 hello world again']);
+  const before = f.get(5);
+  push(f, ['D1 hello world again']);
+  push(f, ['D1 hello world again']);
+  assert.deepEqual(f.get(5), before);
+  assert.deepEqual(before, ['D1 hello world again']);
+});
+
 let fail = 0;
 for (const [name, fn] of cases) {
   try { fn(); console.log('통과 ·', name); } catch (e) { fail++; console.log('실패 ·', name, '\n   ', e.message.split('\n').join('\n    ')); }
