@@ -59,3 +59,38 @@ test('활성 탭이 없으면 안내 문장', async () => {
   await p.click();
   assert.match(p.status(), /이 페이지에서는 보낼 수 없습니다/);
 });
+test('탭에 id가 없으면 보내지 않고 안내 문장', async () => {
+  const p = run(async () => ({ ok: true }), async () => [{}]);
+  await p.click();
+  assert.equal(p.calls.sent.length, 0);
+  assert.equal(p.calls.closed, 0);
+  assert.match(p.status(), /이 페이지에서는 보낼 수 없습니다/);
+});
+test('사유별 문구는 서로 다르고 비어 있지 않다', async () => {
+  const texts = [];
+  for (const reason of ['no-video', 'already-open']) {
+    const p = run(async () => ({ ok: false, reason }));
+    await p.click();
+    assert.notEqual(p.status(), '');
+    texts.push(p.status());
+  }
+  assert.notEqual(texts[0], texts[1]);
+  assert.match(texts[0], /영상 위의 앱으로 버튼/);
+});
+test('모르는 사유·사유 없음이면 일반 안내 문장', async () => {
+  for (const res of [{ ok: false }, { ok: false, reason: 'weird' }]) {
+    const p = run(async () => res);
+    await p.click();
+    assert.equal(p.calls.closed, 0);
+    assert.match(p.status(), /이 페이지에서는 보낼 수 없습니다/);
+  }
+});
+test('실패 뒤 다시 눌러 성공하면 이전 안내를 지우고 닫는다', async () => {
+  let n = 0;
+  const p = run(async () => (n++ ? { ok: true } : { ok: false, reason: 'already-open' }));
+  await p.click();
+  assert.notEqual(p.status(), '');
+  await p.click();
+  assert.equal(p.status(), '');
+  assert.equal(p.calls.closed, 1);
+});
