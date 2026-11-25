@@ -117,4 +117,80 @@ test('defaults on but unusable options stay off and disabled', () => {
   const f = fixture(undefined, undefined, { time: true, subtitle: true, speed: false, pip: false }, v => { v.currentTime = NaN; v.querySelectorAll = () => []; });
   for (const k of ['time', 'subtitle']) { assert.equal(f.option(k).checked, false); assert.equal(f.option(k).disabled, true); }
 });
+test('Cancel button closes dialog', () => {
+  const f = fixture(); const cancel = f.get(n => n.tagName === 'BUTTON');
+  cancel.fire('click');
+  assert.equal(f.api.isOpen, false); assert.equal(f.panel.isConnected, false);
+});
+test('click on backdrop closes, click inside panel does not', () => {
+  const f = fixture(); f.panel.fire('click'); assert.equal(f.api.isOpen, true);
+  const host = f.panel.parentNode.host; // shadow root -> host element
+  host.fire('click', { target: host }); assert.equal(f.api.isOpen, false);
+});
+// 코드의 실제 동작: 다시 열면 거부가 아니라 기존 창을 닫고 새로 열어 하나만 남긴다.
+test('opening again replaces the dialog so exactly one stays open', () => {
+  const f = fixture(); const old = f.panel;
+  f.api.open(f.video, 'https://example.test/watch', f.doc);
+  assert.equal(old.isConnected, false); assert.equal(f.api.isOpen, true);
+  assert.equal(f.doc.nodes.filter(n => n.isConnected && n.tagName === 'SECTION').length, 1);
+});
+test('URL change shows notice on first click, navigates only on second', () => {
+  let page = 'https://example.test/watch/a';
+  const f = fixture(() => page, 'blob:https://example.test/same');
+  const status = f.get(n => n.id === 'status');
+  page = 'https://example.test/watch/b';
+  assert.equal(f.launch.fire('click').defaultPrevented, true);
+  assert.match(status.textContent, /바뀌었습니다/);
+  assert.equal(f.api.isOpen, true);
+  assert.equal(new URL(f.launch.href).searchParams.get('url'), page);
+  assert.equal(f.launch.fire('click').defaultPrevented, false);
+  assert.doesNotMatch(status.textContent, /바뀌었습니다/);
+});
+test('untrusted click after URL change neither navigates nor confirms the new preview', () => {
+  let page = 'https://example.test/watch/a';
+  const f = fixture(() => page, 'blob:https://example.test/same');
+  page = 'https://example.test/watch/b';
+  assert.equal(f.launch.fire('click', { isTrusted: false }).defaultPrevented, true);
+  assert.equal(f.launch.fire('click').defaultPrevented, true); // 신뢰된 확인 클릭이 여전히 필요
+  assert.equal(f.launch.fire('click').defaultPrevented, false);
+});
+test('video removed before click: notice shown, no link, no navigation', () => {
+  const f = fixture(); const status = f.get(n => n.id === 'status');
+  f.video.isConnected = false;
+  assert.notEqual(status.textContent, '선택한 영상이 페이지에서 사라졌습니다.'); // 클릭 전에는 오류 안내가 없다
+  assert.equal(f.launch.fire('click').defaultPrevented, true);
+  assert.equal(f.launch.href, ''); assert.equal(f.launch.getAttribute('aria-disabled'), 'true');
+  assert.equal(status.textContent, '선택한 영상이 페이지에서 사라졌습니다.'); // 클릭 시점 갱신
+  assert.equal(f.api.isOpen, true);
+});
+// content.js는 범위 밖이라 읽기만 한다. 실제 onMessage 리스너 소스를 잘라 vm에서 실행하고
+// chrome·pickVideo·handoffDefaults만 대역으로 둔다(한계: 나머지 content.js 전역은 실행하지 않는다).
+test('popup message while open answers already-open and keeps dialog and choices', () => {
+  const f = fixture();
+  const src = fs.readFileSync(path.join(__dirname, '..', 'content.js'), 'utf8');
+  const start = src.lastIndexOf('chrome.runtime.onMessage.addListener('); // 팝업 요청 리스너는 파일 끝쪽 마지막 것
+  assert.ok(start >= 0);
+  const end = src.indexOf('\n});', start) + 4;
+  let listener; let opens = 0;
+  const ui = { get isOpen() { return f.api.isOpen; }, open(...a) { opens++; return f.api.open(...a); } };
+  const ctx = {
+    chrome: { runtime: { id: 'ext', onMessage: { addListener: fn => { listener = fn; } } } },
+    IN_IFRAME: false, HPP_HANDOFF_UI: ui, hppHandoffRequest: require('../handoff-request.js').hppHandoffRequest,
+    pickVideo: () => f.video, handoffDefaults: () => undefined, location: { href: 'https://example.test/watch' }, document: f.doc,
+  };
+  vm.runInNewContext(src.slice(start, end), ctx);
+  assert.equal(typeof listener, 'function');
+  f.option('speed').checked = true; f.option('speed').fire('change'); f.option('time').checked = false; f.option('time').fire('change');
+  const panel = f.panel; let reply;
+  listener({ type: 'hppOpenHandoff' }, { id: 'ext' }, r => { reply = r; });
+  assert.equal(JSON.stringify(reply), JSON.stringify({ ok: false, reason: 'already-open' })); // vm 객체라 프로토타입이 달라 문자열로 비교
+  assert.equal(opens, 0);
+  assert.equal(f.get(n => n.tagName === 'SECTION'), panel); // 메시지 처리 후 연결된 패널을 다시 조회
+  assert.equal(panel.isConnected, true); assert.equal(f.api.isOpen, true);
+  assert.equal(f.option('speed').checked, true); assert.equal(f.option('time').checked, false);
+  // 대조군: 닫은 뒤에는 같은 메시지가 실제로 열기를 호출한다
+  panel.fire('keydown', { key: 'Escape' });
+  listener({ type: 'hppOpenHandoff' }, { id: 'ext' }, r => { reply = r; });
+  assert.equal(JSON.stringify(reply), JSON.stringify({ ok: true })); assert.equal(opens, 1);
+});
 console.log(`PASS ${passed} handoff dialog behavior checks (DOM double, not browser verification)`);
