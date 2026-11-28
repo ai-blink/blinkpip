@@ -40,3 +40,23 @@ test('글자(key)가 아니라 code 기준', () => {
   assert.equal(hppShortcutAction(ev('KeyB', { key: 'A' })), null);
   assert.equal(hppShortcutAction(ev('KeyP', { key: 'P' })), 'pip');
 });
+
+test('이벤트가 없거나 빈 객체면 던지지 않고 null', () => {
+  for (const e of [null, undefined, {}]) {
+    assert.doesNotThrow(() => hppShortcutAction(e));
+    assert.equal(hppShortcutAction(e), null);
+  }
+});
+
+test('code가 없거나 비정상이거나 대소문자가 다르면 null', () => {
+  const { code: _omit, ...noCode } = ev('KeyP');
+  assert.equal(hppShortcutAction(noCode), null);
+  for (const code of ['', null, 'keyp', 'KEYP']) {
+    assert.equal(hppShortcutAction(ev(code)), null);
+  }
+});
+
+test('repeat·isComposing은 판정에 영향이 없다(현재 동작 고정)', () => {
+  assert.equal(hppShortcutAction(ev('KeyP', { repeat: true })), 'pip');
+  assert.equal(hppShortcutAction(ev('KeyP', { isComposing: true })), 'pip');
+});
