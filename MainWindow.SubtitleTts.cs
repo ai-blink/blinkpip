@@ -13,6 +13,7 @@ public partial class MainWindow
 
     private void InitSubtitleTts()
     {
+        SubtitleRecords.Enabled = _settings.SubTtsRecord;
         SubtitleSpeaker.GpuWanted = _settings.SubTtsGpu; // 모델을 처음 불러올 때 CPU·GPU 판을 고른다
         if (_mpv != null)
             _mpv.SubtitleSample += s =>

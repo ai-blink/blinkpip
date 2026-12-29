@@ -299,6 +299,8 @@ public partial class MainWindow
         if (name == nameof(AppSettings.PipSubSize)) { ApplyStripStyle(); return; }
         if (name == nameof(AppSettings.SubTtsGpu)) { SubtitleSpeaker.GpuWanted = _settings.SubTtsGpu; EnsureGpuFiles(); return; } // 모델을 이미 불렀으면 다음에 앱을 켤 때 적용된다
         if (name == nameof(AppSettings.PipSubBelow)) { ApplyPipSubMode(); return; }
+        if (name == nameof(AppSettings.SubTtsRecord)) { SubtitleRecords.Enabled = _settings.SubTtsRecord; return; }
+        if (name == nameof(AppSettings.SponsorBlock)) return; // mpv 를 만들 때만 읽는다 — 다음에 앱을 켤 때 적용된다
         if (name is nameof(AppSettings.SubTts) or nameof(AppSettings.SubTtsVoice) or nameof(AppSettings.SubTtsRate)
                  or nameof(AppSettings.SubTtsPitch) or nameof(AppSettings.SubTtsVolume)) { ApplySubtitleTts(); return; }
         if (name is nameof(AppSettings.SubFont) or nameof(AppSettings.SubColor))

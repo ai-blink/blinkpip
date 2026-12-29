@@ -57,6 +57,7 @@ public partial class SettingsWindow : Window
         ToastSecondsSlider.Value = Math.Round(_s.ToastSeconds);
         BookmarksToggle.IsChecked = _s.ShowBookmarks;
         ResumeToggle.IsChecked = _s.ResumePlayback;
+        SponsorBlockToggle.IsChecked = _s.SponsorBlock;
         AutoPlaylistToggle.IsChecked = _s.AutoPlaylist;
         UpdateAssocLabel();
         BuildAdjustRows();
@@ -213,6 +214,13 @@ public partial class SettingsWindow : Window
         if (_loading) return;
         _s.AutoPlaylist = AutoPlaylistToggle.IsChecked == true;
         Changed(nameof(AppSettings.AutoPlaylist));
+    }
+
+    private void SponsorBlock_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _s.SponsorBlock = SponsorBlockToggle.IsChecked == true;
+        Changed(nameof(AppSettings.SponsorBlock));
     }
 
     private void ClearResume_Click(object sender, RoutedEventArgs e) => ResumeStore.Clear();

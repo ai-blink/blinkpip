@@ -33,6 +33,8 @@ public partial class SettingsWindow
         SubTtsPitchText.Text = $"{_s.SubTtsPitch:0.00}";
         SubTtsVolumeSlider.Value = _s.SubTtsVolume;
         SubTtsVolumeText.Text = $"{_s.SubTtsVolume * 100:0}%";
+        SubTtsRecordToggle.IsChecked = _s.SubTtsRecord;
+        SubTtsRecordText.Text = SubtitleRecords.Describe();
         SubTtsGpuToggle.IsChecked = _s.SubTtsGpu;
         UpdateSubTtsGpu();
         HookSubTtsGpu();
@@ -98,7 +100,7 @@ public partial class SettingsWindow
         else if (!SubtitleSpeaker.GpuFilesReady)
             now = $"GPU 파일이 없습니다. 스위치를 켜면 자동으로 받습니다(약 {SubtitleSpeaker.GpuDownloadBytes / (1024.0 * 1024 * 1024):0.0}GB). 그동안은 CPU 로 읽습니다.";
         else if (!SubtitleSpeaker.NativeChosen) now = "목소리 모델을 처음 불러올 때 정합니다.";
-        else if (SubtitleSpeaker.GpuFailed) now = "GPU 를 못 불러와 CPU 로 읽는 중입니다(이유는 tts-log.txt). 스위치를 껐다 켜고 앱을 다시 켜면 다시 시도합니다.";
+        else if (SubtitleSpeaker.GpuFailed) now = "GPU 를 못 불러와 CPU 로 읽는 중입니다(이유는 «자막 읽기 기록 남기기»를 켠 뒤 tts-log.txt 에 남습니다). 스위치를 껐다 켜고 앱을 다시 켜면 다시 시도합니다.";
         else
         {
             now = SubtitleSpeaker.GpuActive ? "지금 GPU 로 합성 중." : "지금 CPU 로 합성 중.";
@@ -127,6 +129,16 @@ public partial class SettingsWindow
         Changed(nameof(AppSettings.SubTtsGpu));
         UpdateSubTtsGpu();
     }
+
+    private void SubTtsRecord_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _s.SubTtsRecord = SubTtsRecordToggle.IsChecked == true;
+        Changed(nameof(AppSettings.SubTtsRecord));
+    }
+
+    private void SubTtsRecordClear_Click(object sender, RoutedEventArgs e) =>
+        SubTtsRecordText.Text = SubtitleRecords.Clear() ? "기록을 모두 지웠습니다." : "지우지 못한 기록이 있습니다. 잠시 뒤 다시 눌러 주세요.";
 
     private void SubTts_Changed(object sender, RoutedEventArgs e)
     {

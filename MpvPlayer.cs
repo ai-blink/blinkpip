@@ -63,7 +63,8 @@ public partial class MpvPlayer : IDisposable
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] private static extern IntPtr mpv_error_string(int error);
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)] private static extern void mpv_terminate_destroy(IntPtr ctx);
 
-    public MpvPlayer(IntPtr renderHwnd)
+    /// <param name="sponsorBlock">유튜브 광고 구간 건너뛰기를 켤지(설정 SponsorBlock)</param>
+    public MpvPlayer(IntPtr renderHwnd, bool sponsorBlock = true)
     {
         string dataDir = AppPaths.DataDir;
         Directory.CreateDirectory(dataDir);
@@ -93,7 +94,7 @@ public partial class MpvPlayer : IDisposable
         SetOption("sub-border-size", "4");
         SetOption("sub-ass-override", "scale"); // ASS 자막에도 sub-scale 을 적용(자체 크기를 쓰는 자막이 작게 나오는 문제)
         SetOption("sub-auto", "fuzzy");
-        SetupSponsorBlock(dataDir);
+        if (sponsorBlock) SetupSponsorBlock(dataDir);
 
         int rc = mpv_initialize(_ctx);
         if (rc < 0)
@@ -106,12 +107,20 @@ public partial class MpvPlayer : IDisposable
 
         // 더블클릭 전체화면은 임베드된 창에서 의미가 없고 PIP 드래그와 겹쳐 오작동하므로 끈다
         Command("keybind", "MBTN_LEFT_DBL", "ignore");
+        // SponsorBlock 스크립트의 구간 제출(g·G)·투표(h·H) 키를 막는다 — 잘못 눌러 본 영상·건너뛴 구간이 서버로 나가지 않게
+        if (sponsorBlock) foreach (string key in SponsorBlockSendKeys) Command("keybind", key, "ignore");
         InitializeDefaultShortcuts();
         mpv_request_log_messages(_ctx, ToUtf8("v"));
         ObserveSubtitleProperties();
         _eventThread = new Thread(EventLoop) { IsBackground = true, Name = "mpv-events" };
         _eventThread.Start();
     }
+
+    internal static readonly string[] SponsorBlockSendKeys = { "g", "G", "h", "H" };
+
+    // report_views=no: 건너뛴 구간과 임의 사용자 번호를 서버에 알리지 않는다(스크립트 기본값은 yes). 구간 조회만 한다
+    internal static string SponsorBlockConf(string python) =>
+        $"python_path={python}\nskip_categories=sponsor,intro,outro,selfpromo,interaction\nreport_views=no\nauto_upvote=no\n";
 
     // 영상 내부 스폰서·인트로·구독 요청 구간 자동 건너뛰기 (python 필요)
     private void SetupSponsorBlock(string dataDir)
@@ -126,8 +135,7 @@ public partial class MpvPlayer : IDisposable
             // (설치 폴더가 읽기 전용일 수 있어 LocalAppData 에 쓴다)
             string cfg = Path.Combine(dataDir, "mpvcfg");
             Directory.CreateDirectory(Path.Combine(cfg, "script-opts"));
-            File.WriteAllText(Path.Combine(cfg, "script-opts", "sponsorblock.conf"),
-                $"python_path={py}\nskip_categories=sponsor,intro,outro,selfpromo,interaction\n");
+            File.WriteAllText(Path.Combine(cfg, "script-opts", "sponsorblock.conf"), SponsorBlockConf(py));
             // sponsorblock.lua 는 mp.find_config_file("scripts") 로 sponsorblock_shared 를 찾으므로
             // 스크립트를 config-dir/scripts 로 복사하고 mpv 자동 로드에 맡긴다(uid 파일도 여기에 써진다)
             CopyDirectory(Path.GetDirectoryName(lua)!, Path.Combine(cfg, "scripts"));

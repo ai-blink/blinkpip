@@ -32,6 +32,28 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Margin" Value="10,0,0,0"/>
         </Style>
+        <!-- 클릭 영역 44px 스위치. 모양은 ToggleSwitch 와 같다 -->
+        <Style x:Key="LargeToggle" TargetType="CheckBox" BasedOn="{StaticResource ToggleSwitch}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Width="56" Height="44" Background="Transparent">
+                            <Grid Width="40" Height="22" HorizontalAlignment="Right">
+                                <Border x:Name="Track" CornerRadius="11" Background="{DynamicResource TrackBrush}" BorderBrush="#80000000" BorderThickness="1"/>
+                                <Border x:Name="Knob" Width="16" Height="16" CornerRadius="8" HorizontalAlignment="Left" Margin="3,0,0,0" Background="{DynamicResource ThumbGradient}"/>
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Knob" Property="Margin" Value="0,0,3,0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Border BorderBrush="#3A3A3A" BorderThickness="1">
@@ -143,6 +165,13 @@
                                     <TextBlock Text="저장된 마지막 위치를 모두 지웁니다." Style="{StaticResource RowHint}" MaxWidth="320"/>
                                 </StackPanel>
                                 <Button Content="기록 지우기" HorizontalAlignment="Right" VerticalAlignment="Center" Height="28" MinWidth="90" Click="ClearResume_Click"/>
+                            </Grid>
+                            <Grid Style="{StaticResource Row}">
+                                <StackPanel HorizontalAlignment="Left">
+                                    <TextBlock Text="유튜브 광고 구간 건너뛰기 (SponsorBlock)" Style="{StaticResource RowName}"/>
+                                    <TextBlock Text="영상 속 광고·인트로·아웃트로·자기 홍보·구독 요청 구간을 자동으로 건너뜁니다. 컴퓨터에 Python이 있어야 합니다. 구간을 찾으려고 영상 번호를 바꾼 값(SHA-256)의 앞 4글자를 sponsor.ajay.app에 보냅니다. 건너뛴 기록은 보내지 않습니다. 켜고 끈 것은 앱을 다시 켜면 적용됩니다." Style="{StaticResource RowHint}" MaxWidth="320"/>
+                                </StackPanel>
+                                <CheckBox x:Name="SponsorBlockToggle" AutomationProperties.AutomationId="SponsorBlockToggle" AutomationProperties.Name="유튜브 광고 구간 건너뛰기" Style="{StaticResource LargeToggle}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="SponsorBlock_Changed" Unchecked="SponsorBlock_Changed"/>
                             </Grid>
                         </StackPanel>
 
@@ -326,6 +355,20 @@
                                     <Slider x:Name="SubTtsRateSlider" Style="{StaticResource PlayerSlider}" Width="170" Minimum="0.5" Maximum="3" TickFrequency="0.1" IsSnapToTickEnabled="True" ValueChanged="SubTtsRate_ValueChanged"/>
                                     <TextBlock x:Name="SubTtsRateText" Style="{StaticResource ValueText}"/>
                                 </StackPanel>
+                            </Grid>
+                            <Grid Style="{StaticResource Row}">
+                                <StackPanel HorizontalAlignment="Left">
+                                    <TextBlock Text="자막 읽기 기록 남기기" Style="{StaticResource RowName}"/>
+                                    <TextBlock Text="읽기가 끊기거나 빠지는 원인을 찾을 때만 켭니다. 켜면 본 영상의 자막 글과 읽은 소리가 이 컴퓨터에 남습니다. 끄면 새로 남기지 않습니다." Style="{StaticResource RowHint}" MaxWidth="280"/>
+                                </StackPanel>
+                                <CheckBox x:Name="SubTtsRecordToggle" AutomationProperties.AutomationId="SubTtsRecordToggle" AutomationProperties.Name="자막 읽기 기록 남기기" Style="{StaticResource LargeToggle}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="SubTtsRecord_Changed" Unchecked="SubTtsRecord_Changed"/>
+                            </Grid>
+                            <Grid Style="{StaticResource Row}">
+                                <StackPanel HorizontalAlignment="Left">
+                                    <TextBlock Text="쌓인 자막 읽기 기록" Style="{StaticResource RowName}"/>
+                                    <TextBlock x:Name="SubTtsRecordText" AutomationProperties.AutomationId="SubTtsRecordText" Style="{StaticResource RowHint}" MaxWidth="280"/>
+                                </StackPanel>
+                                <Button x:Name="SubTtsRecordClear" AutomationProperties.AutomationId="SubTtsRecordClear" Content="기록 지우기" HorizontalAlignment="Right" VerticalAlignment="Center" Height="44" MinWidth="120" Click="SubTtsRecordClear_Click"/>
                             </Grid>
                             <Grid Style="{StaticResource Row}">
                                 <StackPanel HorizontalAlignment="Left">

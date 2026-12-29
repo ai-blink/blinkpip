@@ -16,6 +16,7 @@ public sealed class AppSettings
     public bool ResumePlayback { get; set; } = true;           // 이어 보기: 다시 열면 마지막 위치부터
     public bool AutoPlaylist { get; set; } = true;             // 로컬 파일을 열면 같은 폴더의 미디어를 재생 목록으로
     public int SeekSeconds { get; set; } = 5;                  // 좌우 방향키·탐색 버튼의 건너뛰기 간격(초). Shift 는 6배
+    public bool SponsorBlock { get; set; } = true;             // 유튜브 광고 구간 건너뛰기(Python 필요) — 앱을 다시 켜야 적용
     // 모양
     public string Theme { get; set; } = "B";                   // A | B | C (ThemeManager)
     public bool ShowBookmarks { get; set; } = true;
@@ -37,6 +38,7 @@ public sealed class AppSettings
     public double SubTtsPitch { get; set; } = 1.0;             // 높낮이 배율 0.8~1.25
     public double SubTtsVolume { get; set; } = 1.0;            // 크기 0.1~1.5 (윈도우 목소리는 1.0 까지)
     public bool SubTtsGpu { get; set; }                        // Supertonic 을 GPU(CUDA)로 합성 — 앱을 다시 켜야 적용(SubtitleSpeaker.ChooseNative)
+    public bool SubTtsRecord { get; set; }                     // 자막 읽기 진단 기록(소리·글)을 남긴다 — 기본 끔(SubtitleRecords)
     // 스크린샷 알림(토스트)
     public double ToastOpacity { get; set; } = 0.9;            // 0.3~1.0 (1 이면 불투명)
     public double ToastSeconds { get; set; } = 8;              // 떠 있는 시간(초) 2~30

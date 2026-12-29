@@ -255,7 +255,7 @@ public partial class MainWindow : Window
         // libmpv 초기화 (WinForms Panel 핸들 바인딩)
         try
         {
-            _mpv = new MpvPlayer(MpvRenderPanel.Handle);
+            _mpv = new MpvPlayer(MpvRenderPanel.Handle, _settings.SponsorBlock);
             AttachDiagnostics(_mpv);
             InitSubtitlePractice(_mpv);
             InitHandoff(_mpv);
@@ -530,9 +530,9 @@ public partial class MainWindow : Window
     {
         CloseListPanel(animate: false);
         if (_isWallpaperMode) ExitWallpaper();
+        if (_isFullscreen) ExitFullscreen(); // 전체 화면 타이머·크기가 PIP 에 남지 않게 원래 창으로 돌린 뒤 들어간다
         if (WindowState != WindowState.Normal) WindowState = WindowState.Normal;
         NativeMethods.GetWindowRect(_hwnd, out _pipRestore);
-        if (_isFullscreen) ExitFullscreen(); // 전체 화면 타이머·크기가 PIP 에 남지 않게 원래 창으로 돌린 뒤 들어간다
 
         _isPipMode = true;
         ControlBarRow.Height = new GridLength(PipStripHeight);
@@ -733,10 +733,10 @@ public partial class MainWindow : Window
     private void EnterWallpaper()
     {
         if (_isPipMode) ExitPip();
+        if (_isFullscreen) ExitFullscreen();
         if (WindowState != WindowState.Normal) WindowState = WindowState.Normal;
 
         var (parent, insertAfter) = NativeMethods.GetWallpaperParent();
-        if (_isFullscreen) ExitFullscreen();
         if (parent == IntPtr.Zero)
         {
             SetStatus("바탕화면 레이어(Progman/WorkerW)를 찾지 못했습니다");
