@@ -4,6 +4,26 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True" SizeToContent="Height" Width="392"
         Focusable="False" Title="blinkpip 알림">
+    <Window.Resources>
+        <!-- 닫기: 누르는 자리는 44×44, 보이는 바탕은 22×22 -->
+        <Style x:Key="ToastClose" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Bd" Width="22" Height="22" CornerRadius="5" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1FFFFFFF"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="#33000000"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <!-- 영상 위에 잠깐 뜨는 알림. 활성화되지 않는 창이라(SourceInitialized) 재생 중인 창의 포커스를 가져가지 않는다.
          바깥 여백 16 은 그림자가 잘리지 않게 두는 공간이다. -->
     <Border Margin="16" CornerRadius="10" Background="{DynamicResource FieldBrush}" BorderBrush="#33FFFFFF" BorderThickness="1">
@@ -22,15 +42,15 @@
             </Border>
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <Grid>
-                    <TextBlock x:Name="TitleText" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,0,26,0"
-                               TextTrimming="CharacterEllipsis"/>
-                    <Button Content="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Width="22" Height="22" Padding="0"
-                            HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource GhostButton}" Click="Close_Click" ToolTip="닫기"/>
-                </Grid>
+                <TextBlock x:Name="TitleText" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextBrush}" Margin="0,0,26,0" MinHeight="22"
+                           TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="DetailText" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,8" TextTrimming="CharacterEllipsis"/>
                 <Button x:Name="ActionBtn" HorizontalAlignment="Left" MinWidth="84" Click="Action_Click"/>
             </StackPanel>
+
+            <!-- 알림의 오른쪽 위 귀퉁이까지 눌리게 안쪽 여백(12)만큼 밖으로 넓힌다. 글자보다 뒤에 둬야 위에 놓인다 -->
+            <Button Grid.ColumnSpan="2" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Width="44" Height="44" Margin="0,-11,-11,0"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource ToastClose}" Click="Close_Click" ToolTip="닫기" AutomationProperties.Name="닫기"/>
         </Grid>
     </Border>
 </Window>
