@@ -14,12 +14,12 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Button x:Name="PlayBtn" Grid.Column="0" Style="{StaticResource PlayButton}" Content="&#xE769;" Click="PlayBtn_Click" VerticalAlignment="Center"/>
+            <Button x:Name="PlayBtn" AutomationProperties.Name="재생/일시정지" Grid.Column="0" Style="{StaticResource PlayButton}" Content="&#xE769;" Click="PlayBtn_Click" VerticalAlignment="Center"/>
             <TextBlock x:Name="TimeText" Grid.Column="1" Text="0:00 / 0:00" Foreground="{DynamicResource SubTextBrush}" FontSize="12"
                        Margin="10,0" VerticalAlignment="Center" MinWidth="86" TextAlignment="Center"/>
             <Slider x:Name="Seek" Grid.Column="2" Style="{StaticResource PlayerSlider}" Minimum="0" Maximum="1" ValueChanged="Seek_ValueChanged" VerticalAlignment="Center"/>
-            <Button x:Name="MuteBtn" Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xE767;" Click="MuteBtn_Click" Margin="10,0,0,0" VerticalAlignment="Center"/>
-            <Button x:Name="FullBtn" Grid.Column="4" Style="{StaticResource IconButton}" Content="&#xE740;" Click="FullBtn_Click" Margin="4,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+            <Button x:Name="MuteBtn" AutomationProperties.Name="음소거" Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xE767;" Click="MuteBtn_Click" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            <Button x:Name="FullBtn" AutomationProperties.Name="전체 화면" Grid.Column="4" Style="{StaticResource IconButton}" Content="&#xE740;" Click="FullBtn_Click" Margin="4,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
         </Grid>
     </Border>
 </Window>

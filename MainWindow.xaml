@@ -44,20 +44,20 @@
                     </Grid.ColumnDefinitions>
                     <!-- 웹 화면(엔진 B)용 뒤로·앞으로·새로 고침. 웹뷰가 보일 때만 켜진다 (MainWindow.Browse.cs) -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
-                        <Button x:Name="WebBackBtn" Style="{StaticResource IconButton}" Content="&#xE72B;" Click="WebBackBtn_Click" IsEnabled="False" Margin="0,0,2,0" ToolTip="뒤로 (Alt+←)"/>
-                        <Button x:Name="WebForwardBtn" Style="{StaticResource IconButton}" Content="&#xE72A;" Click="WebForwardBtn_Click" IsEnabled="False" Margin="0,0,2,0" ToolTip="앞으로 (Alt+→)"/>
-                        <Button x:Name="WebReloadBtn" Style="{StaticResource IconButton}" Content="&#xE72C;" Click="WebReloadBtn_Click" IsEnabled="False" ToolTip="새로 고침 (F5)"/>
+                        <Button x:Name="WebBackBtn" AutomationProperties.Name="뒤로" Style="{StaticResource IconButton}" Content="&#xE72B;" Click="WebBackBtn_Click" IsEnabled="False" Margin="0,0,2,0" ToolTip="뒤로 (Alt+←)"/>
+                        <Button x:Name="WebForwardBtn" AutomationProperties.Name="앞으로" Style="{StaticResource IconButton}" Content="&#xE72A;" Click="WebForwardBtn_Click" IsEnabled="False" Margin="0,0,2,0" ToolTip="앞으로 (Alt+→)"/>
+                        <Button x:Name="WebReloadBtn" AutomationProperties.Name="새로 고침" Style="{StaticResource IconButton}" Content="&#xE72C;" Click="WebReloadBtn_Click" IsEnabled="False" ToolTip="새로 고침 (F5)"/>
                     </StackPanel>
                     <TextBox x:Name="UrlInputBox" Grid.Column="1" VerticalContentAlignment="Center" Margin="0,6,8,6"
                              Text="https://www.youtube.com/watch?v=jfKfPfyJRdk" KeyDown="UrlInputBox_KeyDown"/>
                     <TextBlock x:Name="StatusText" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,8,0"
                                Foreground="{DynamicResource WarnBrush}" MaxWidth="260" TextTrimming="CharacterEllipsis"/>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="SettingsBtn" Style="{StaticResource IconButton}" Content="&#xE713;" Click="SettingsBtn_Click" Margin="2,0" ToolTip="설정"/>
-                        <Button x:Name="RecentBtn" Style="{StaticResource IconButton}" Content="&#xE81C;" Click="RecentBtn_Click" Margin="2,0" ToolTip="최근 재생"/>
+                        <Button x:Name="SettingsBtn" AutomationProperties.Name="설정" Style="{StaticResource IconButton}" Content="&#xE713;" Click="SettingsBtn_Click" Margin="2,0" ToolTip="설정"/>
+                        <Button x:Name="RecentBtn" AutomationProperties.Name="최근 재생" Style="{StaticResource IconButton}" Content="&#xE81C;" Click="RecentBtn_Click" Margin="2,0" ToolTip="최근 재생"/>
                         <Button Content="재생" Click="PlayBtn_Click" Margin="2,0"/>
                         <Button Content="PIP(Ctrl+Alt+P)" Click="PipBtn_Click" Margin="2,0"/>
-                        <Button Content="✕" Click="CloseBtn_Click" Style="{StaticResource GhostButton}" Margin="4,0,0,0"/>
+                        <Button Content="✕" AutomationProperties.Name="닫기" Click="CloseBtn_Click" Style="{StaticResource GhostButton}" Margin="4,0,0,0"/>
                     </StackPanel>
                 </Grid>
 
@@ -75,7 +75,7 @@
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Style="{StaticResource ChipButton}" Click="Bookmark_Click" Tag="{Binding}" ToolTip="{Binding Url}">
+                                <Button Style="{StaticResource ChipButton}" Click="Bookmark_Click" AutomationProperties.Name="{Binding Name}" Tag="{Binding}" ToolTip="{Binding Url}">
                                     <Button.ContextMenu>
                                         <ContextMenu>
                                             <MenuItem Header="북마크 삭제" Click="BookmarkDelete_Click"/>
@@ -94,7 +94,7 @@
                     </ItemsControl>
                         </ScrollViewer>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
-                        <Button Style="{StaticResource ChipButton}" Click="MyFile_Click" ToolTip="내 컴퓨터의 파일 열기">
+                        <Button Style="{StaticResource ChipButton}" Click="MyFile_Click" AutomationProperties.Name="내 파일" ToolTip="내 컴퓨터의 파일 열기">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE8E5;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource SubTextBrush}" Margin="2,0,6,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="내 파일" VerticalAlignment="Center"/>
@@ -103,7 +103,7 @@
                         <Button x:Name="AddBookmarkBtn" Style="{StaticResource ChipButton}" Click="AddBookmark_Click" ToolTip="주소창의 주소를 북마크로 추가 (칩 우클릭: 삭제)">
                             <TextBlock Text="＋ 추가" Foreground="{DynamicResource SubTextBrush}" Margin="4,0,0,0" VerticalAlignment="Center"/>
                         </Button>
-                        <Button Style="{StaticResource ChipButton}" Click="EditBookmarks_Click" ToolTip="사이트 편집: 이름·주소 바꾸기, 순서, 삭제, 기본 사이트 다시 넣기">
+                        <Button Style="{StaticResource ChipButton}" Click="EditBookmarks_Click" AutomationProperties.Name="사이트 편집" ToolTip="사이트 편집: 이름·주소 바꾸기, 순서, 삭제, 기본 사이트 다시 넣기">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource SubTextBrush}" Margin="2,0,6,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="편집" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
@@ -142,18 +142,18 @@
                     <ColumnDefinition Width="Auto"/> <!-- 16 리모컨 -->
                     <ColumnDefinition Width="Auto"/> <!-- 17 사용자가 올린 기능 아이콘 -->
                 </Grid.ColumnDefinitions>
-                <Button x:Name="OpenBtn" Grid.Column="0" Style="{StaticResource PicButton}" Click="OpenBtn_Click" Margin="0,0,4,0" ToolTip="열기: 파일 · 폴더 · 주소 · 최근"><Image Source="Assets/icons/open.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
-                <Button x:Name="PrevBtn" Grid.Column="1" Style="{StaticResource PicButton}" Click="PrevBtn_Click" ToolTip="이전 파일"><Image Source="Assets/icons/prev.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
-                <Button x:Name="PlayPauseBtn" Grid.Column="2" Style="{StaticResource PicButton}" Click="PlayPauseBtn_Click" ToolTip="재생 / 일시정지">
+                <Button x:Name="OpenBtn" AutomationProperties.Name="열기" Grid.Column="0" Style="{StaticResource PicButton}" Click="OpenBtn_Click" Margin="0,0,4,0" ToolTip="열기: 파일 · 폴더 · 주소 · 최근"><Image Source="Assets/icons/open.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
+                <Button x:Name="PrevBtn" AutomationProperties.Name="이전 파일" Grid.Column="1" Style="{StaticResource PicButton}" Click="PrevBtn_Click" ToolTip="이전 파일"><Image Source="Assets/icons/prev.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
+                <Button x:Name="PlayPauseBtn" AutomationProperties.Name="재생/일시정지" Grid.Column="2" Style="{StaticResource PicButton}" Click="PlayPauseBtn_Click" ToolTip="재생 / 일시정지">
                     <Image x:Name="PlayImg" Source="Assets/icons/play.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Button>
-                <Button x:Name="StopBtn" Grid.Column="3" Style="{StaticResource PicButton}" Click="StopBtn_Click" ToolTip="정지 (처음 위치로)"><Image Source="Assets/icons/stop.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
-                <Button x:Name="NextBtn" Grid.Column="4" Style="{StaticResource PicButton}" Click="NextBtn_Click" ToolTip="다음 파일"><Image Source="Assets/icons/next.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
+                <Button x:Name="StopBtn" AutomationProperties.Name="정지" Grid.Column="3" Style="{StaticResource PicButton}" Click="StopBtn_Click" ToolTip="정지 (처음 위치로)"><Image Source="Assets/icons/stop.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
+                <Button x:Name="NextBtn" AutomationProperties.Name="다음 파일" Grid.Column="4" Style="{StaticResource PicButton}" Click="NextBtn_Click" ToolTip="다음 파일"><Image Source="Assets/icons/next.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
                 <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
                     <!-- 탐색 묶음 하나: [‹ N초 뒤로] [현재 시간] [N초 앞으로 ›] [▾ 간격 변경]. 화살표 방향이 곧 이동 방향 -->
                     <Border Background="{DynamicResource FieldBrush}" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="6" Margin="4,0">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="SeekBackBtn" Style="{StaticResource PicButton}" Width="Auto" MinWidth="44" Height="26" Padding="6,0" Click="SeekBackBtn_Click" MouseRightButtonUp="SeekBtn_RightClick">
+                            <Button x:Name="SeekBackBtn" AutomationProperties.Name="뒤로 건너뛰기" Style="{StaticResource PicButton}" Width="Auto" MinWidth="44" Height="26" Padding="6,0" Click="SeekBackBtn_Click" MouseRightButtonUp="SeekBtn_RightClick">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="SeekBackText" Text="5" FontFamily="Segoe UI" FontSize="13" FontWeight="Bold" Margin="3,0,0,0" VerticalAlignment="Center"/>
@@ -163,14 +163,14 @@
                             <TextBlock x:Name="TimeText" Text="0:00 / 0:00" Foreground="{DynamicResource SubTextBrush}" FontSize="12"
                                        Margin="6,0" VerticalAlignment="Center" MinWidth="80" TextAlignment="Center"/>
                             <Border Width="1" Margin="0,5" Background="#33FFFFFF"/>
-                            <Button x:Name="SeekFwdBtn" Style="{StaticResource PicButton}" Width="Auto" MinWidth="44" Height="26" Padding="6,0" Click="SeekFwdBtn_Click" MouseRightButtonUp="SeekBtn_RightClick">
+                            <Button x:Name="SeekFwdBtn" AutomationProperties.Name="앞으로 건너뛰기" Style="{StaticResource PicButton}" Width="Auto" MinWidth="44" Height="26" Padding="6,0" Click="SeekFwdBtn_Click" MouseRightButtonUp="SeekBtn_RightClick">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock x:Name="SeekFwdText" Text="5" FontFamily="Segoe UI" FontSize="13" FontWeight="Bold" Margin="0,0,3,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                             <Border Width="1" Margin="0,5" Background="#33FFFFFF"/>
-                            <Button x:Name="SeekCfgBtn" Style="{StaticResource PicButton}" Content="&#xE70D;" FontSize="10" Width="22" Height="26" Click="SeekCfgBtn_Click" ToolTip="건너뛰기 간격 변경"/>
+                            <Button x:Name="SeekCfgBtn" AutomationProperties.Name="건너뛰기 간격 변경" Style="{StaticResource PicButton}" Content="&#xE70D;" FontSize="10" Width="22" Height="26" Click="SeekCfgBtn_Click" ToolTip="건너뛰기 간격 변경"/>
                         </StackPanel>
                     </Border>
                     <Popup x:Name="SeekPopup" PlacementTarget="{Binding ElementName=TimeText}" Placement="Top" StaysOpen="False" AllowsTransparency="True">
@@ -188,7 +188,7 @@
                 </StackPanel>
                 <Slider x:Name="SeekSlider" Grid.Column="6" Style="{StaticResource PlayerSlider}" Minimum="0" Maximum="1" ValueChanged="SeekSlider_ValueChanged"
                         PreviewMouseMove="SeekSlider_PreviewMouseMove" VerticalAlignment="Center"/>
-                <Button x:Name="SpeedBtn" Grid.Column="7" Style="{StaticResource PicButton}" Width="Auto" MinWidth="52" Padding="4,0" Click="SpeedBtn_Click" Margin="6,0,0,0" ToolTip="재생 속도">
+                <Button x:Name="SpeedBtn" AutomationProperties.Name="재생 속도" Grid.Column="7" Style="{StaticResource PicButton}" Width="Auto" MinWidth="52" Padding="4,0" Click="SpeedBtn_Click" Margin="6,0,0,0" ToolTip="재생 속도">
                     <StackPanel Orientation="Horizontal">
                         <Image Source="Assets/icons/speed.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
                         <TextBlock x:Name="SpeedText" Text="1×" FontFamily="Segoe UI" FontSize="12" VerticalAlignment="Center" Margin="4,0,0,0"/>
@@ -206,18 +206,18 @@
                         </StackPanel>
                     </Border>
                 </Popup>
-                <Button x:Name="ListBtn" Grid.Column="8" Style="{StaticResource PicButton}" Content="&#xE8FD;" Click="ListBtn_Click" Margin="0" ToolTip="재생 목록 · 반복 · 섞기"/>
-                <Button x:Name="SubBtn" Grid.Column="9" Style="{StaticResource PicButton}" Click="SubBtn_Click" Margin="0" ToolTip="자막 선택"><Image Source="Assets/icons/subtitle.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
-                <Button x:Name="AudioBtn" Grid.Column="10" Style="{StaticResource PicButton}" Click="AudioBtn_Click" Margin="0" ToolTip="오디오 트랙 선택"><Image Source="Assets/icons/audio.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
-                <Button x:Name="MoreBtn" Grid.Column="11" Style="{StaticResource PicButton}" Content="&#xE712;" Click="MoreBtn_Click" Margin="0" ToolTip="더보기: 스크린샷 · 프레임 이동 · 구간 반복 · 영역"/>
-                <Button x:Name="CaptureBtn" Grid.Column="12" Style="{StaticResource PicButton}" Click="CaptureBtn_Click" Margin="0" ToolTip="화면 캡처 (스크린샷 폴더에 저장)"><Image Source="Assets/icons/camera.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
-                <Button x:Name="MaxBtn" Grid.Column="13" Style="{StaticResource PicButton}" Click="MaxBtn_Click" Margin="0" ToolTip="창 최대화 / 복원"><Image Source="Assets/icons/maximize.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
-                <Button x:Name="FullscreenBtn" Grid.Column="14" Style="{StaticResource PicButton}" Click="FullscreenBtn_Click" Margin="0" ToolTip="전체 화면"><Image Source="Assets/icons/fullscreen.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
-                <Button x:Name="MuteBtn" Grid.Column="15" Style="{StaticResource PicButton}" Click="MuteBtn_Click" Margin="6,0,2,0" ToolTip="음소거">
+                <Button x:Name="ListBtn" AutomationProperties.Name="재생 목록" Grid.Column="8" Style="{StaticResource PicButton}" Content="&#xE8FD;" Click="ListBtn_Click" Margin="0" ToolTip="재생 목록 · 반복 · 섞기"/>
+                <Button x:Name="SubBtn" AutomationProperties.Name="자막 선택" Grid.Column="9" Style="{StaticResource PicButton}" Click="SubBtn_Click" Margin="0" ToolTip="자막 선택"><Image Source="Assets/icons/subtitle.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
+                <Button x:Name="AudioBtn" AutomationProperties.Name="오디오 트랙 선택" Grid.Column="10" Style="{StaticResource PicButton}" Click="AudioBtn_Click" Margin="0" ToolTip="오디오 트랙 선택"><Image Source="Assets/icons/audio.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
+                <Button x:Name="MoreBtn" AutomationProperties.Name="더보기" Grid.Column="11" Style="{StaticResource PicButton}" Content="&#xE712;" Click="MoreBtn_Click" Margin="0" ToolTip="더보기: 스크린샷 · 프레임 이동 · 구간 반복 · 영역"/>
+                <Button x:Name="CaptureBtn" AutomationProperties.Name="화면 캡처" Grid.Column="12" Style="{StaticResource PicButton}" Click="CaptureBtn_Click" Margin="0" ToolTip="화면 캡처 (스크린샷 폴더에 저장)"><Image Source="Assets/icons/camera.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
+                <Button x:Name="MaxBtn" AutomationProperties.Name="창 최대화/복원" Grid.Column="13" Style="{StaticResource PicButton}" Click="MaxBtn_Click" Margin="0" ToolTip="창 최대화 / 복원"><Image Source="Assets/icons/maximize.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
+                <Button x:Name="FullscreenBtn" AutomationProperties.Name="전체 화면" Grid.Column="14" Style="{StaticResource PicButton}" Click="FullscreenBtn_Click" Margin="0" ToolTip="전체 화면"><Image Source="Assets/icons/fullscreen.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
+                <Button x:Name="MuteBtn" AutomationProperties.Name="음소거" Grid.Column="15" Style="{StaticResource PicButton}" Click="MuteBtn_Click" Margin="6,0,2,0" ToolTip="음소거">
                     <Image x:Name="MuteImg" Source="Assets/icons/volume.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Button>
                 <Slider x:Name="VolumeSlider" Grid.Column="16" Style="{StaticResource PlayerSlider}" Minimum="0" Maximum="100" Value="100" ValueChanged="VolumeSlider_ValueChanged" VerticalAlignment="Center"/>
-                <Button x:Name="RemoteBtn" Grid.Column="17" Style="{StaticResource PicButton}" Click="RemoteBtn_Click" Margin="8,0,0,0" ToolTip="리모컨: 자주 쓰는 기능 모음"><Image Source="Assets/icons/remote.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
+                <Button x:Name="RemoteBtn" AutomationProperties.Name="리모컨" Grid.Column="17" Style="{StaticResource PicButton}" Click="RemoteBtn_Click" Margin="8,0,0,0" ToolTip="리모컨: 자주 쓰는 기능 모음"><Image Source="Assets/icons/remote.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/></Button>
                 <StackPanel x:Name="ExtraPanel" Grid.Column="18" Orientation="Horizontal" VerticalAlignment="Center"/>
             </Grid>
         </Border>
@@ -261,7 +261,7 @@
                         <Button x:Name="ListRepeatBtn" Grid.Column="1" Content="반복: 끔" Click="ListRepeat_Click" Margin="2,0"
                                 Style="{StaticResource GhostButton}" ToolTip="반복 모드 바꾸기 (끔 → 목록 전체 → 한 곡)"/>
                         <Button Grid.Column="2" Content="섞기" Click="ListShuffle_Click" Margin="2,0" Style="{StaticResource GhostButton}"/>
-                        <Button Grid.Column="3" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" Click="ListClose_Click" Margin="2,0"
+                        <Button Grid.Column="3" Content="&#xE711;" AutomationProperties.Name="재생 목록 닫기" FontFamily="Segoe MDL2 Assets" Click="ListClose_Click" Margin="2,0"
                                 Style="{StaticResource GhostButton}" ToolTip="닫기"/>
                     </Grid>
 
@@ -291,7 +291,7 @@
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
-                                        <Button Grid.Column="2" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Width="22" Height="22" Padding="0"
+                                        <Button Grid.Column="2" Content="&#xE711;" AutomationProperties.Name="목록에서 빼기" FontFamily="Segoe MDL2 Assets" FontSize="10" Width="22" Height="22" Padding="0"
                                                 Tag="{Binding Index}" Click="ListRemove_Click" Style="{StaticResource GhostButton}" ToolTip="목록에서 빼기"/>
                                     </Grid>
                                 </DataTemplate>

@@ -31,6 +31,8 @@ public partial class MainWindow
         int seconds = _settings.SeekSeconds;
         SettingsBtn.ToolTip = $"설정 ({Keys("hpp-settings")} · 영상 창)";
         FullscreenBtn.ToolTip = $"전체 화면 ({Keys("hpp-fullscreen")}) · 해제: {Keys("hpp-escape")}";
+        System.Windows.Automation.AutomationProperties.SetName(SeekBackBtn, $"{seconds}초 뒤로");
+        System.Windows.Automation.AutomationProperties.SetName(SeekFwdBtn, $"{seconds}초 앞으로");
         SeekBackBtn.ToolTip = $"{seconds}초 뒤로 ({Keys("hpp-seekb")}) · {seconds * 6}초: {Keys("hpp-seekbl")} · 우클릭: 간격 변경";
         SeekFwdBtn.ToolTip = $"{seconds}초 앞으로 ({Keys("hpp-seekf")}) · {seconds * 6}초: {Keys("hpp-seekfl")} · 우클릭: 간격 변경";
     }

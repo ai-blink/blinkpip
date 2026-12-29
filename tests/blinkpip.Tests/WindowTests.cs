@@ -18,9 +18,26 @@ internal static class WindowTests
     private static void Call(object o, string method, params object[] args) => o.GetType().GetMethod(method, Any)!.Invoke(o, args);
     private static void NoHwnd(Window w) => Equal(IntPtr.Zero, new WindowInteropHelper(w).Handle, "HWND");
 
+    // Application 은 만들어질 때 시작 절차(OnStartup: 저장 폴더 옮기기·창 띄우기)를 디스패처에 예약한다.
+    // 시험 도중 디스패처가 한 번이라도 돌면 진짜 앱이 사용자 화면에 뜨므로 예약을 바로 취소한다.
+    private static App NewAppWithoutStartup()
+    {
+        var hooks = System.Windows.Threading.Dispatcher.CurrentDispatcher.Hooks;
+        int aborted = 0;
+        void Abort(object? _, System.Windows.Threading.DispatcherHookEventArgs e) { if (e.Operation!.Abort()) aborted++; }
+        hooks.OperationPosted += Abort;
+        try
+        {
+            var app = new App();
+            if (aborted == 0) throw new InvalidOperationException("앱 시작 예약을 취소하지 못했습니다. 창이 뜰 수 있어 시험을 멈춥니다.");
+            return app;
+        }
+        finally { hooks.OperationPosted -= Abort; }
+    }
+
     public static void Run()
     {
-        var app = new App();
+        var app = NewAppWithoutStartup();
         app.InitializeComponent();
         var main = new MainWindow();
 
@@ -113,6 +130,13 @@ internal static class WindowTests
             clear.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             Equal("남아 있는 기록이 없습니다.", SubtitleRecords.Describe());
             NoHwnd(win);
+        });
+
+        AccessibilityTests.Run(main);
+
+        Test("시험 중 화면에 뜬 창이 없다", () =>
+        {
+            foreach (Window w in app.Windows) { NoHwnd(w); Equal(false, w.IsVisible, w.GetType().Name); }
         });
     }
 }

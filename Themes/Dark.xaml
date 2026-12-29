@@ -204,9 +204,9 @@
                 <ControlTemplate TargetType="Slider">
                     <Grid Background="Transparent">
                         <Track x:Name="PART_Track" VerticalAlignment="Center">
-                            <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource SliderFill}" Command="Slider.DecreaseLarge"/></Track.DecreaseRepeatButton>
+                            <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource SliderFill}" AutomationProperties.Name="줄이기" Command="Slider.DecreaseLarge"/></Track.DecreaseRepeatButton>
                             <Track.Thumb><Thumb Style="{StaticResource SliderThumb}"/></Track.Thumb>
-                            <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource SliderRest}" Command="Slider.IncreaseLarge"/></Track.IncreaseRepeatButton>
+                            <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource SliderRest}" AutomationProperties.Name="늘리기" Command="Slider.IncreaseLarge"/></Track.IncreaseRepeatButton>
                         </Track>
                     </Grid>
                 </ControlTemplate>

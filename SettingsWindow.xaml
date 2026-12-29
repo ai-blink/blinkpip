@@ -67,7 +67,7 @@
             <Border Grid.Row="0" Background="{DynamicResource BarDeepBrush}" MouseLeftButtonDown="Title_MouseLeftButtonDown">
                 <Grid Margin="14,0,6,0">
                     <TextBlock Text="설정" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                    <Button Content="✕" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource GhostButton}" Click="Close_Click"/>
+                    <Button Content="✕" AutomationProperties.Name="닫기" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource GhostButton}" Click="Close_Click"/>
                 </Grid>
             </Border>
 
@@ -150,14 +150,14 @@
                                     <TextBlock Text="이어 보기" Style="{StaticResource RowName}"/>
                                     <TextBlock Text="영상을 다시 열면 마지막으로 본 위치부터 재생합니다(15초를 넘는 영상)." Style="{StaticResource RowHint}" MaxWidth="320"/>
                                 </StackPanel>
-                                <CheckBox x:Name="ResumeToggle" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="Resume_Changed" Unchecked="Resume_Changed"/>
+                                <CheckBox x:Name="ResumeToggle" AutomationProperties.Name="이어 보기" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="Resume_Changed" Unchecked="Resume_Changed"/>
                             </Grid>
                             <Grid Style="{StaticResource Row}">
                                 <StackPanel HorizontalAlignment="Left">
                                     <TextBlock Text="폴더 자동 재생 목록" Style="{StaticResource RowName}"/>
                                     <TextBlock Text="파일 하나를 열면 같은 폴더의 영상·음악을 재생 목록으로 올려 이어서 재생합니다." Style="{StaticResource RowHint}" MaxWidth="320"/>
                                 </StackPanel>
-                                <CheckBox x:Name="AutoPlaylistToggle" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="AutoPlaylist_Changed" Unchecked="AutoPlaylist_Changed"/>
+                                <CheckBox x:Name="AutoPlaylistToggle" AutomationProperties.Name="폴더 자동 재생 목록" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="AutoPlaylist_Changed" Unchecked="AutoPlaylist_Changed"/>
                             </Grid>
                             <Grid Style="{StaticResource Row}">
                                 <StackPanel HorizontalAlignment="Left">
@@ -190,7 +190,7 @@
                                     <TextBlock Text="북마크 줄 표시" Style="{StaticResource RowName}"/>
                                     <TextBlock Text="끄면 주소 줄만 남고 창이 그만큼 줄어듭니다." Style="{StaticResource RowHint}" MaxWidth="320"/>
                                 </StackPanel>
-                                <CheckBox x:Name="BookmarksToggle" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="BookmarksToggle_Changed" Unchecked="BookmarksToggle_Changed"/>
+                                <CheckBox x:Name="BookmarksToggle" AutomationProperties.Name="북마크 줄 표시" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="BookmarksToggle_Changed" Unchecked="BookmarksToggle_Changed"/>
                             </Grid>
                             <Grid Style="{StaticResource Row}">
                                 <StackPanel HorizontalAlignment="Left">
@@ -249,7 +249,7 @@
                                     <TextBlock Text="자막을 창 아래에 표시" Style="{StaticResource RowName}"/>
                                     <TextBlock Text="PIP 에서 영상 안 자막을 숨기고 창 바로 아래 줄에 보여 줍니다. 로컬 영상과 디즈니+ 에 적용됩니다." Style="{StaticResource RowHint}" MaxWidth="320"/>
                                 </StackPanel>
-                                <CheckBox x:Name="PipSubBelowToggle" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="PipSubBelow_Changed" Unchecked="PipSubBelow_Changed"/>
+                                <CheckBox x:Name="PipSubBelowToggle" AutomationProperties.Name="자막을 창 아래에 표시" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="PipSubBelow_Changed" Unchecked="PipSubBelow_Changed"/>
                             </Grid>
                             <Grid Style="{StaticResource Row}">
                                 <StackPanel HorizontalAlignment="Left">
@@ -302,7 +302,7 @@
                                     <TextBlock Text="자막 읽어 주기" Style="{StaticResource RowName}"/>
                                     <TextBlock Text="자막을 소리로 읽습니다. 읽던 줄은 끝까지 읽고 다음 줄을 차례로 이어 읽습니다. 대사가 빠르면 자동으로 빠르게(최대 1.25배) 읽습니다. 로컬·유튜브 영상과 넷플릭스·디즈니+·쿠팡플레이·웨이브에 적용됩니다. 이미지 자막은 읽지 못합니다. PIP 왼쪽 위 소리 버튼으로도 켜고 끕니다." Style="{StaticResource RowHint}" MaxWidth="280"/>
                                 </StackPanel>
-                                <CheckBox x:Name="SubTtsToggle" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="SubTts_Changed" Unchecked="SubTts_Changed"/>
+                                <CheckBox x:Name="SubTtsToggle" AutomationProperties.Name="자막 읽어 주기" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="SubTts_Changed" Unchecked="SubTts_Changed"/>
                             </Grid>
                             <Grid Style="{StaticResource Row}">
                                 <StackPanel HorizontalAlignment="Left">
@@ -324,7 +324,7 @@
                                     <TextBlock Text="여자·남자 목소리를 그래픽카드(CUDA)로 만들어 한 줄당 약 0.2초 빨리 읽기 시작합니다. 켜면 필요한 파일(약 1.2GB)을 자동으로 받습니다. 받기 전이나 GPU 를 못 쓰면 CPU 로 읽습니다." Style="{StaticResource RowHint}" MaxWidth="280"/>
                                     <TextBlock x:Name="SubTtsGpuText" Style="{StaticResource RowHint}" MaxWidth="280"/>
                                 </StackPanel>
-                                <CheckBox x:Name="SubTtsGpuToggle" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="SubTtsGpu_Changed" Unchecked="SubTtsGpu_Changed"/>
+                                <CheckBox x:Name="SubTtsGpuToggle" AutomationProperties.Name="GPU로 합성" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="SubTtsGpu_Changed" Unchecked="SubTtsGpu_Changed"/>
                             </Grid>
                             <Grid Style="{StaticResource Row}">
                                 <StackPanel HorizontalAlignment="Left">
@@ -432,8 +432,8 @@
                                                 <Border Width="16" Height="16" CornerRadius="4" Margin="8,0,8,0" Background="{Binding Brush}"/>
                                                 <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Url}"/>
                                                 <Button Grid.Column="2" Content="수정" Height="24" Margin="2,0" Tag="{Binding}" Click="BmEdit_Click"/>
-                                                <Button Grid.Column="3" Content="&#xE70E;" FontFamily="Segoe MDL2 Assets" Width="28" Height="24" Margin="2,0" Tag="{Binding}" Click="BmUp_Click" ToolTip="위로"/>
-                                                <Button Grid.Column="4" Content="&#xE70D;" FontFamily="Segoe MDL2 Assets" Width="28" Height="24" Margin="2,0" Tag="{Binding}" Click="BmDown_Click" ToolTip="아래로"/>
+                                                <Button Grid.Column="3" Content="&#xE70E;" AutomationProperties.Name="위로" FontFamily="Segoe MDL2 Assets" Width="28" Height="24" Margin="2,0" Tag="{Binding}" Click="BmUp_Click" ToolTip="위로"/>
+                                                <Button Grid.Column="4" Content="&#xE70D;" AutomationProperties.Name="아래로" FontFamily="Segoe MDL2 Assets" Width="28" Height="24" Margin="2,0" Tag="{Binding}" Click="BmDown_Click" ToolTip="아래로"/>
                                                 <Button Grid.Column="5" Content="삭제" Height="24" Margin="2,0,6,0" Tag="{Binding}" Click="BmDelete_Click"/>
                                             </Grid>
                                         </DataTemplate>
