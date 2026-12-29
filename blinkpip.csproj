@@ -20,7 +20,13 @@
     <!-- 앱 아이콘(실행 파일·작업 표시줄). 원본은 Assets\app-icon-1024.png, ChatGPT 시안 4번(2026-11-13) -->
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
+    <!-- 시험 프로젝트(tests\)의 소스를 앱에 넣지 않는다 -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**</DefaultItemExcludes>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="blinkpip.Tests" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
