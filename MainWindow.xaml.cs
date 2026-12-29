@@ -530,6 +530,7 @@ public partial class MainWindow : Window
         if (_isWallpaperMode) ExitWallpaper();
         if (WindowState != WindowState.Normal) WindowState = WindowState.Normal;
         NativeMethods.GetWindowRect(_hwnd, out _pipRestore);
+        if (_isFullscreen) ExitFullscreen(); // 전체 화면 타이머·크기가 PIP 에 남지 않게 원래 창으로 돌린 뒤 들어간다
 
         _isPipMode = true;
         ControlBarRow.Height = new GridLength(PipStripHeight);
@@ -732,6 +733,7 @@ public partial class MainWindow : Window
         if (WindowState != WindowState.Normal) WindowState = WindowState.Normal;
 
         var (parent, insertAfter) = NativeMethods.GetWallpaperParent();
+        if (_isFullscreen) ExitFullscreen();
         if (parent == IntPtr.Zero)
         {
             SetStatus("바탕화면 레이어(Progman/WorkerW)를 찾지 못했습니다");
