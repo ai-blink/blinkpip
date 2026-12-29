@@ -26,6 +26,8 @@ public sealed class SubtitleSpeaker : IDisposable
     // Supertonic 3 int8(sherpa-onnx 변환본). 모델 라이선스가 OpenRAIL-M 이라 앱 zip 에 넣지 않고 처음 쓸 때 받는다
     public const string ModelName = "sherpa-onnx-supertonic-3-tts-int8-2026-05-11";
     private const string ModelUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/" + ModelName + ".tar.bz2";
+    // 같은 릴리스의 checksum.txt 와 GitHub 가 파일에 붙인 digest 가 이 값으로 같다(2026-12-29 확인, 128,774,318바이트)
+    internal const string ModelSha256 = "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427";
     public static string ModelRoot => AppPaths.DataFile("tts");
     public static string ModelDir => Path.Combine(ModelRoot, ModelName);
     private static readonly string[] ModelFiles =
@@ -455,6 +457,8 @@ public sealed class SubtitleSpeaker : IDisposable
                 if (pct != lastPct) { lastPct = pct; progress.Report(pct >= 0 ? $"받는 중 {pct}%" : $"받는 중 {got >> 20}MB"); }
             }
         }
+        progress.Report("받은 파일 확인 중…");
+        await RequireSha256Async(tmp, ModelSha256, ct);
         progress.Report("압축 푸는 중…");
         var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "tar.exe"))
         { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true };
@@ -470,6 +474,16 @@ public sealed class SubtitleSpeaker : IDisposable
         Directory.Move(Path.Combine(stage, ModelName), ModelDir);
         Directory.Delete(stage, true);
         if (!ModelReady) throw new IOException("받은 파일에 모델이 없습니다.");
+    }
+
+    /// <summary>받은 파일의 지문이 다르면 그 파일을 지우고 예외를 낸다 — 바뀐 파일을 풀거나 불러오지 않게</summary>
+    internal static async Task RequireSha256Async(string file, string expected, CancellationToken ct = default)
+    {
+        string sha;
+        await using (var fs = File.OpenRead(file)) sha = Convert.ToHexString(await SHA256.HashDataAsync(fs, ct));
+        if (sha.Equals(expected, StringComparison.OrdinalIgnoreCase)) return;
+        File.Delete(file);
+        throw new IOException("받은 파일의 내용이 예상과 다릅니다(지문 불일치). 다시 받아 주세요.");
     }
 
     // ── GPU 파일 자동 받기 ── 설정 «GPU로 합성»을 켜면 받는다(약 1.2GB). 한 번에 하나만. UI 스레드에서 부르면 진행 소식(GpuStatus)도 UI 스레드로 온다
