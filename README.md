@@ -1,6 +1,6 @@
 # blinkpip
 
-**버전 0.7.1** (2026-11-18) · 변경 기록 [CHANGELOG.md](CHANGELOG.md) · 라이선스 [GPL-3.0](LICENSE) · 외부 구성 요소 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+**버전 0.7.2** (2026-11-20) · 변경 기록 [CHANGELOG.md](CHANGELOG.md) · 라이선스 [GPL-3.0](LICENSE) · 외부 구성 요소 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 WPF(.NET 8) 하이브리드 미디어 플레이어. 한 개의 보더리스 창 안에서 두 엔진을 URL로 자동 전환한다.
 
@@ -11,7 +11,7 @@ WPF(.NET 8) 하이브리드 미디어 플레이어. 한 개의 보더리스 창 
 - 윈도우 10/11 64비트. .NET 런타임이 들어 있어 따로 설치하지 않는다(자체 포함 배포).
 - libmpv, yt-dlp, SponsorBlock 스크립트가 함께 들어 있다(라이선스는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - 넷플릭스·디즈니+ 등은 WebView2 런타임이 필요하다(윈도우 11에는 기본으로 있다).
-- SponsorBlock(유튜브 광고 구간 건너뛰기)은 `PATH`에 Python이 있어야 동작한다. 없어도 재생은 된다.
+- SponsorBlock(유튜브 광고 구간 건너뛰기)은 `PATH`에 Python이 있어야 동작한다. 없어도 재생은 된다. 광고·인트로·아웃트로·자기 홍보·구독 요청 구간을 건너뛰며, 구간을 찾으려고 영상 번호 지문(SHA-256)의 앞 4글자를 `sponsor.ajay.app`에 보낸다. 건너뛴 기록은 보내지 않는다. 설정 → 재생에서 끄면 다음에 켤 때부터 조회하지 않는다.
 - 코드 서명이 없어 처음 실행할 때 SmartScreen 경고가 뜰 수 있다("추가 정보 → 실행").
 
 | 엔진 | 대상 | 기술 |
@@ -56,6 +56,10 @@ WPF(.NET 8) 하이브리드 미디어 플레이어. 한 개의 보더리스 창 
 | `MpvPlayer.Subtitles.cs`, `SubtitlePracticeController.cs`, `SubtitlePracticeSettings.cs`, `SubtitlePracticeWindow.cs`, `MainWindow.Subtitles.cs` | 자막 속성 관찰, 문장 반복 상태, 연습 설정·창·메뉴 연결 |
 | `MpvPlayer.cs` | libmpv P/Invoke 래퍼(옵션, 이벤트 스레드, 로그, 앰비언트 필터, SponsorBlock 설정, 재생 목록·트랙) |
 | `AppSettings.cs`, `Bookmark.cs`, `RecentStore.cs`, `ResumeStore.cs` | 설정, 북마크, 최근 재생, 이어 보기 저장소(`%LocalAppData%\blinkpip\` 아래 json) |
+| `SafeFile.cs`, `ResumeTracker.cs` | 저장 파일 안전 쓰기(임시 파일 뒤 교체)와 깨진 파일 보관, 이어 보기 위치를 저장·삭제할 때의 판단 |
+| `ExitOverlay.cs`, `MainWindow.ExitModes.cs` | 클릭 투과·배경화면의 «끄기» 단추 |
+| `SubtitleRecords.cs` | 자막 읽기 진단 기록(기본 끔)과 지우기 |
+| `tests/blinkpip.Tests` | 앱 본체 시험(외부 패키지 없는 실행형, 창을 띄우지 않음) |
 | `MediaFiles.cs`, `MediaSession.cs`, `FileAssociation.cs`, `SingleInstance.cs` | 미디어 확장자·폴더 목록·m3u, 윈도우 미디어 컨트롤 연동, 연결 프로그램, 단일 실행(다시 실행하면 새 창 대신 떠 있는 창을 앞으로 — 두 창이면 전역 단축키가 오류 1409로 겹친다) |
 | `ThemeManager.cs`, `Themes/Dark.xaml` | 색 테마(A/B/C)와 어두운 테마 스타일 |
 | `NativeMethods.cs`, `app.manifest` | Win32(핫키, WorkerW/Progman 탐색, 마우스 훅, DWM), PerMonitorV2 DPI 선언 |
@@ -79,6 +83,13 @@ dotnet run --project C:\ai\projects\blinkpip
 ```
 
 대상 프레임워크는 `net8.0-windows10.0.19041.0`다(`MediaSession.cs`가 WinRT API를 쓴다). 실행 중인 앱이 `bin\`의 exe를 잡고 있으면 빌드가 실패하니 먼저 종료한다.
+
+시험은 저장소 루트에서 돌린다. 앱 시험은 임시 폴더만 쓰고 창을 띄우지 않는다.
+
+```powershell
+dotnet run --project tests/blinkpip.Tests
+node --test extension/test/*.test.js
+```
 
 ### 버전 올리기와 릴리스
 
@@ -116,13 +127,13 @@ dotnet run --project C:\ai\projects\blinkpip
 설정 → 오디오·자막 → **자막 읽어 주기**, 또는 PIP 왼쪽 위 소리 버튼으로 켜고 끈다. 자막 글자는 PIP 아래 자막 줄과 같은 길로 받는다(mpv `sub-text`, 웹뷰는 `SubtitleReadHosts` 사이트의 `hppsub:` 메시지 — 켜져 있으면 PIP가 아니어도 `window.__hppSubRead`로 읽기만 하고 영상 안 자막은 숨기지 않는다).
 
 - **목소리**(`SubtitleSpeaker.cs`): `st:0`·`st:1`(여자 1·2), `st:5`·`st:6`(남자 1·2)은 Supertonic 3(sherpa-onnx int8, CPU 4스레드 또는 GPU, 단계 8 — 2026-11-14 단계 6·7은 읽다가 끊김이 잦아 되돌렸다). 2026-11-14 같은 자막 4줄을 화자 10명·Qwen3-TTS·Heami로 만들어 들어 보고 고른 화자다. 그 밖의 값은 윈도우 OneCore 목소리 이름(`""` = 기본). 이 PC(Ryzen 7 9800X3D) 실측 한 줄 합성 평균 0.5초·최대 0.8초. Qwen3-TTS(0.6B·1.7B, RTX 5090, 기본 transformers 경로)는 한 줄 6~13초라 실시간이 안 돼 뺐다.
-- **모델**: OpenRAIL-M이라 zip에 넣지 않는다. 여자·남자 목소리로 켜면 `%LocalAppData%\blinkpip\tts\`에 자동으로 받는다(약 129MB, `tar.exe`로 `_extract`에 푼 뒤 한 번에 옮김). 받는 동안·실패 시 윈도우 목소리로 읽고, 설정 창에 진행·실패 문구와 다시 받기 버튼이 보인다.
+- **모델**: OpenRAIL-M이라 zip에 넣지 않는다. 여자·남자 목소리로 켜면 `%LocalAppData%\blinkpip\tts\`에 자동으로 받는다(약 129MB, SHA-256 지문을 확인하고 `tar.exe`로 `_extract`에 푼 뒤 한 번에 옮김). 받는 동안·실패 시 윈도우 목소리로 읽고, 설정 창에 진행·실패 문구와 다시 받기 버튼이 보인다.
 - **줄 차례**: 읽던 줄은 끝까지 읽고, 그동안 온 줄은 바로 합성해 두었다가 온 순서대로 이어 읽는다(앞에 3줄 넘게 밀리면 가장 오래된 줄을 버린다). 빈 자막은 말을 끊지 않는다. mpv는 일시정지하면 멈추고 다시 재생하면 지금 줄부터 읽는다.
   - 예전에는 밀린 줄 중 가장 최근 것만 남겨 빠른 대화에서 줄이 빠졌다. 2026-11-14 기록으로 보니 1.0배 말 길이가 자막 간격과 거의 같아(중간값 1.0배) 늘 1~3줄씩 밀렸다.
 - **빠르기 자동 맞춤**: 줄마다 «최근 자막 간격 × 0.9» 안에 끝나도록 빠르기를 정한다(앞에 남은 말이 끝날 때부터 셈). 가장 느리게 = 설정의 읽는 속도, 가장 빠르게 = 1.25배(2026-11-15 처음 넣은 1.5배는 빽빽한 대사에서 줄 대부분이 1.5배로 읽혀 끊겨 들렸고, 같은 대사를 모델 1.0·1.25·1.5배와 재생만 빠르게 한 판으로 비교해 들어 보고 1.25배를 골랐다). 한 글자당 시간은 합성 결과로 계속 다시 잰다. 같은 기록으로 모의 계산하면 말 시작 지연이 1~2초에서 대부분 0.3초(최대 1.1초)로 준다.
 - **빨리 받기**: 웹 페이지 자막은 글자가 바뀌면 바로(MutationObserver, 다음 그리기 때) 보내고 200ms 확인은 예비로 둔다(디즈니+ shadow root 안 변화는 관찰에 안 잡힌다). 자막 읽기가 켜져 있으면 앱을 켤 때 모델을 미리 불러 둔다.
 - **GPU로 합성**(설정 토글): `%LocalAppData%\blinkpip\tts-gpu\`에 sherpa-onnx 2.0.1 CUDA 13 판(onnxruntime 1.28.2)과 cuBLAS 13·cuDNN 9 DLL이 있어야 한다(zip에 없음). 토글을 켜거나, 켜진 채로 앱을 켜면 NVIDIA 드라이버(`nvcuda.dll`)가 있을 때 자동으로 받는다: sherpa-onnx GitHub 릴리스의 `…win-x64-cuda.tar.bz2`(458MB)와 NVIDIA가 PyPI에 올린 `nvidia-cublas` 13.0.2.14·`nvidia-cudnn-cu13` 9.24.0.43 wheel(각 383·393MB)에서 DLL 14개(약 1.2GB)만 꺼낸다. 버전과 SHA-256은 `SubtitleSpeaker.GpuSources`에 고정했고, `tts-gpu_dl`에 다 모은 뒤 한 번에 옮긴다. 파일 목록은 2026-11-16 GPU 합성 때 실제로 올라온 DLL이다(cudart·cuFFT·cuRAND·nvrtc는 안 올라와 받지 않는다). 모델을 아직 안 불렀으면 받은 직후부터, 이미 CPU로 불렀으면 앱을 다시 켤 때부터 GPU로 읽는다. 앱 폴더의 CPU 판과 DLL 이름이 같아 모델을 처음 불러올 때(sherpa-onnx를 처음 부르기 전) GPU 판을 먼저 올리고 PATH 앞에 폴더를 둔다. 파일이 없거나 못 올리면 반쯤 올린 DLL을 내리고 CPU로 읽는다. GPU 준비 전에 `tts-gpu-trying` 표시 파일을 만들고 첫 합성 뒤 지운다 — 준비 중 앱이 죽어 표시 파일이 남으면 다음에는 CPU로 시작하고, 설정의 GPU 스위치를 다시 켜면 지운다. 2026-11-14 측정(RTX 5090, 남자 1, 11줄): 합성 중간값 CPU 401ms → GPU 189ms, 대신 앱 시작 준비가 약 6초.
-- **진단 기록**: `%LocalAppData%\blinkpip\tts-log.txt`에 줄마다 받음(밀린 줄 수·빠르기·간격)·합성 시간·재생 시작/끝·버림을 남긴다(512KB 넘으면 새로 시작).
+- **진단 기록**(기본 끔, 설정 → 오디오·자막 → «자막 읽기 기록 남기기»): `%LocalAppData%\blinkpip\tts-log.txt`에 줄마다 받음(밀린 줄 수·빠르기·간격)·합성 시간·재생 시작/끝·버림을 남긴다(512KB 넘으면 새로 시작).
 - **높낮이·크기·속도**: 높낮이는 재생 표본율을 높낮이 배로 바꾸고 합성 속도를 `속도/높낮이`로 맞춰 빠르기를 유지한다(0.80~1.25). 크기는 표본에 곱한다(10~150%). 윈도우 목소리는 `SpeechSynthesizerOptions`의 `AudioPitch`·`AudioVolume`(최대 100%)·`SpeakingRate`.
 - **언어**: 한글이 있으면 `ko`, 가나가 있으면 `ja`, 그 밖은 `en`. 원 저장소는 2026-07-23 개발이 끝나 보관됐다(받아 둔 모델은 계속 쓸 수 있다).
 
@@ -141,8 +152,8 @@ dotnet run --project C:\ai\projects\blinkpip
 | 키 | 동작 |
 | --- | --- |
 | `Ctrl+Alt+P` | PIP 토글(우하단, 너비는 설정의 PIP 창 너비 — 가장자리를 끌어 바꾸면 그 너비로 저장, 항상 위, 상단 바·재생 줄을 접어 영상이 꽉 차게, 크기 조절용 6px 여백은 검은색) |
-| `Ctrl+Alt+C` | 클릭 투과 + 반투명 토글(PIP 자동 진입). 커서가 창 위에 오면 반대쪽 모서리로 피한다 |
-| `Ctrl+Alt+B` | 바탕화면 아이콘 뒤 라이브 배경화면 토글. 다른 앱이 전체화면이면 자동 일시정지 |
+| `Ctrl+Alt+C` | 클릭 투과 + 반투명 토글(PIP 자동 진입). 커서가 창 위에 오면 반대쪽 모서리로 피한다. 영상 근처의 «클릭 투과 끄기» 단추를 누르거나 앱을 다시 실행해도 꺼진다 |
+| `Ctrl+Alt+B` | 바탕화면 아이콘 뒤 라이브 배경화면 토글. 다른 앱이 전체화면이면 자동 일시정지. 화면 왼쪽 아래 «배경화면 끝내기» 단추를 누르거나 앱을 다시 실행해도 끝난다 |
 | `Ctrl+Alt+G` | 앰비언트 글로우(영상 비율 밖 여백에 블러 배경) 토글 |
 | `Ctrl+Alt+↑/↓` | 자막 크게/작게 (mpv: ±0.1, 웹뷰: ±0.2, 범위 0.8~4.0) |
 | `Ctrl+Alt+L` | PIP 잠금 토글(PIP에서만 동작, 자물쇠 버튼과 같음) |
@@ -191,11 +202,11 @@ mpv 화면에서는 `Ctrl+↑/↓`(영상 창 포커스)로도 자막 크기를 
 
 ## 데이터 위치
 
-`%LocalAppData%\blinkpip\` — `mpv.log`(경고 이상 로그), `mpvcfg\`(SponsorBlock 설정·스크립트 사본), `settings.json`(설정), `bookmarks.json`, 최근 재생·이어 보기 기록.
+`%LocalAppData%\blinkpip\` — `mpv.log`(경고 이상 로그), `mpvcfg\`(SponsorBlock 설정·스크립트 사본), `settings.json`(설정), `bookmarks.json`, 최근 재생·이어 보기 기록. 읽지 못한 파일은 `이름.broken-날짜`로 옮겨 둔다.
 `내 사진\blinkpip\` — 스크린샷 저장 폴더(OneDrive로 리디렉션된 PC에서는 OneDrive 사진 폴더 아래).
 `%LocalAppData%\blinkpip_WebView2\` — WebView2 프로필(로그인 유지).
 `%LocalAppData%\blinkpip\tts\` — 자막 읽어 주기 목소리 모델(Supertonic 3, 자동으로 받음).
-`%LocalAppData%\blinkpip\tts-gpu\` — GPU로 합성할 때 쓰는 sherpa-onnx CUDA 판·cuBLAS·cuDNN DLL(GPU 토글을 켜면 자동으로 받음, 약 1.2GB). `tts-log.txt` — 자막 읽기 진단 기록. `tts-clips\` — 최근에 읽은 소리 30줄(WAV + 글자 .txt), 끊겨 들릴 때 소리 자체가 잘렸는지 가르는 용도.
+`%LocalAppData%\blinkpip\tts-gpu\` — GPU로 합성할 때 쓰는 sherpa-onnx CUDA 판·cuBLAS·cuDNN DLL(GPU 토글을 켜면 자동으로 받음, 약 1.2GB). `tts-log.txt` — 자막 읽기 진단 기록. `tts-clips\` — 최근에 읽은 소리 30줄(WAV + 글자 .txt), 끊겨 들릴 때 소리 자체가 잘렸는지 가르는 용도. 둘 다 설정에서 켠 동안에만 남고, 같은 자리의 «기록 지우기»로 지운다.
 
 ## 설계 결정과 실측 기록
 
