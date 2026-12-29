@@ -215,11 +215,20 @@ public partial class MainWindow : Window
 
     // ───────── 시작 ─────────
 
+    // 첫 위치는 Windows 가 정하는데(계단식) 작은 화면에서는 오른쪽·아래로 나간다. 보이기 전에 안으로 맞춘다
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _hwnd = new WindowInteropHelper(this).Handle;
+        KeepInsideWorkArea();
+    }
+
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         RebuildExtras(); // 사용자가 재생 줄에 올려 둔 기능 아이콘
         _hwnd = new WindowInteropHelper(this).Handle;
         NativeMethods.ApplyWin11RoundedCorners(_hwnd);
+        KeepInsideWorkArea(); // 보이면서 모니터 배율에 맞춰 커진 경우까지
 
         // 전역 단축키 등록 (투과 상태에서도 언제든 제어 가능). 실패(다른 앱과 충돌)는 사용자에게 알린다.
         _hwndSource = HwndSource.FromHwnd(_hwnd);
@@ -426,8 +435,21 @@ public partial class MainWindow : Window
         finally { _programmatic = false; }
     }
 
-    private void RestoreRect(NativeMethods.RECT r, uint extraFlags = 0) =>
+    // 기억해 둔 자리로 되돌린다. 그사이 모니터가 빠지거나 해상도가 바뀌었어도 화면 안에 들어오게 맞춘다
+    private void RestoreRect(NativeMethods.RECT r, uint extraFlags = 0)
+    {
+        r = WindowPlacement.Fit(r);
         SetRect(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, extraFlags);
+        KeepInsideWorkArea(); // 배율이 다른 모니터로 옮겨지면 Windows 가 창 크기를 다시 바꾼다
+    }
+
+    // 창이 작업 영역 밖으로 나가 있으면 안으로 옮긴다. 이미 다 보이면 아무것도 하지 않는다
+    private void KeepInsideWorkArea()
+    {
+        if (WindowState != WindowState.Normal || !NativeMethods.GetWindowRect(_hwnd, out var r)) return;
+        var f = WindowPlacement.Fit(r);
+        if (!f.Equals(r)) SetRect(f.Left, f.Top, f.Right - f.Left, f.Bottom - f.Top);
+    }
 
     private void UpdateTimer()
     {
@@ -545,7 +567,9 @@ public partial class MainWindow : Window
         var wa = System.Windows.Forms.Screen.FromHandle(_hwnd).WorkingArea;
         double s = Scale;
         // 설정의 PIP 너비(마지막으로 끌어서 바꾼 크기가 저장된다). 높이는 일단 16:9, 아래 FitToVideoAspect 가 실제 비율로 맞춘다
-        int w = (int)(_settings.PipWidth * s), h = (int)((_settings.PipWidth * 9 / 16.0 + PipStripHeight) * s);
+        // 저장된 너비가 지금 화면보다 넓으면 화면 너비까지만
+        int w = Math.Min((int)(_settings.PipWidth * s), wa.Width - SnapMarginPx * 2);
+        int h = (int)(w * 9 / 16.0 + PipStripHeight * s);
         SetRect(wa.Right - w - SnapMarginPx, wa.Bottom - h - SnapMarginPx, w, h);
         _mpv?.MultiplySubScale(1.5); // 작은 창에서 자막이 묻히지 않게
         FitToVideoAspect();     // 너비는 유지하고 높이를 영상 비율에 맞춘다
