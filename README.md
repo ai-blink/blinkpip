@@ -1,6 +1,6 @@
 # blinkpip
 
-**버전 0.7.2** (2026-11-20) · 변경 기록 [CHANGELOG.md](CHANGELOG.md) · 라이선스 [GPL-3.0](LICENSE) · 외부 구성 요소 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+**버전 0.7.2** (Unreleased) · 변경 기록 [CHANGELOG.md](CHANGELOG.md) · 라이선스 [GPL-3.0](LICENSE) · 외부 구성 요소 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 WPF(.NET 8) 하이브리드 미디어 플레이어. 한 개의 보더리스 창 안에서 두 엔진을 URL로 자동 전환한다.
 
@@ -99,7 +99,7 @@ node --test extension/test/*.test.js
    ```powershell
    dotnet publish C:\ai\projects\blinkpip\blinkpip.csproj -c Release -r win-x64 --self-contained true -o <출력 폴더>\blinkpip
    ```
-   출력 폴더에 `README.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`를 넣고 `blinkpip-<버전>-win-x64.zip`으로 묶는다.
+   출력 폴더에 `LICENSE`(GPL-3.0), `README.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `licenses/`(제3자 고지 원문)가 함께 들어갔는지 보고 `blinkpip-<버전>-win-x64.zip`으로 묶는다. .NET·WebView2·yt-dlp 판이 바뀌면 `licenses/`의 원문도 그 판의 것으로 바꾼다.
 4. 푸시 후 `gh release create v<버전> <zip> --title "blinkpip <버전>" --notes-file <해당 버전 패치 노트>`.
 
 ## 재생 줄과 부가 기능

@@ -29,6 +29,7 @@ internal static class Program
         RequestTests.Run();
         PrivacyTests.Run();
         PlacementTests.Run();
+        ReleaseTests.Run();
         WindowTests.Run(); // WPF Application 을 만들므로 마지막
     }
 

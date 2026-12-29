@@ -37,6 +37,11 @@
     <None Include="scripts\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- 배포 폴더에 늘 함께 들어가야 하는 문서: 앱 라이선스, 제3자 고지와 그 원문 -->
+  <ItemGroup>
+    <None Include="LICENSE;THIRD_PARTY_NOTICES.md;README.md;CHANGELOG.md;licenses\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- 재생 줄 아이콘(어두운 테마용 흰 선). 세 색 테마(A/B/C)가 모두 어두운 바탕이라 한 벌만 쓴다 -->
   <ItemGroup>
     <Resource Include="Assets\icons\*.png" />

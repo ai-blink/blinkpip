@@ -1,0 +1,31 @@
+using System.Diagnostics;
+using System.IO;
+using static blinkpip.Tests.Program;
+
+namespace blinkpip.Tests;
+
+// 배포물에 들어가는 문서와 버전 표기. 출력 폴더의 파일만 읽는다.
+internal static class ReleaseTests
+{
+    public static void Run()
+    {
+        string Out(string name) => Path.Combine(AppContext.BaseDirectory, name);
+
+        Test("배포 폴더에 라이선스와 제3자 고지가 들어간다", () =>
+        {
+            foreach (string f in new[] { "LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "CHANGELOG.md", @"scripts\LICENSE-sponsorblock.txt",
+                         @"licenses\WebView2-LICENSE.txt", @"licenses\WebView2-NOTICE.txt", @"licenses\dotnet-runtime-LICENSE.txt",
+                         @"licenses\dotnet-runtime-THIRD-PARTY-NOTICES.txt", @"licenses\dotnet-windowsdesktop-LICENSE.txt", @"licenses\yt-dlp-THIRD_PARTY_LICENSES.txt" })
+                True(File.Exists(Out(f)) && new FileInfo(Out(f)).Length > 0, f + " 없음");
+            True(File.ReadAllText(Out("LICENSE")).Contains("GNU GENERAL PUBLIC LICENSE"), "LICENSE 내용");
+        });
+
+        Test("앱·파일 속성·README·변경 기록의 버전이 같다", () =>
+        {
+            string version = typeof(App).Assembly.GetName().Version!.ToString(3);
+            Equal(version + ".0", FileVersionInfo.GetVersionInfo(typeof(App).Assembly.Location).FileVersion, "파일 속성");
+            True(File.ReadLines(Out("README.md")).Take(5).Any(l => l.StartsWith($"**버전 {version}**")), "README");
+            True(File.ReadLines(Out("CHANGELOG.md")).First(l => l.StartsWith("## ")).StartsWith($"## {version} "), "CHANGELOG");
+        });
+    }
+}

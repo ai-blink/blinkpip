@@ -2,13 +2,13 @@
 
 릴리스 압축 파일(`blinkpip-<버전>-win-x64.zip`, 0.6.0은 `HybridPipPlayer-0.6.0-win-x64.zip`)에는 아래 외부 구성 요소가 함께 들어 있다. 각 구성 요소의 저작권과 라이선스는 원저작자에게 있다.
 
-| 구성 요소 | 넣은 판(0.6.0~0.6.1) | 라이선스 | 출처·소스 코드 |
+| 구성 요소 | 넣은 판(0.7.2) | 라이선스 | 출처·소스 코드 |
 | --- | --- | --- | --- |
 | libmpv (`libmpv-2.dll`) | `v0.41.0-1227-ge471496c5` (shinchiro 빌드 20261021) | GPL-2.0-or-later / 이 빌드는 GPL 구성 요소를 포함해 GPL-3.0 조건 적용 | mpv 소스: <https://github.com/mpv-player/mpv> · 빌드 스크립트와 받은 파일: <https://github.com/shinchiro/mpv-winbuild-cmake/releases> |
-| yt-dlp (`yt-dlp.exe`) | `2026.10.26` | Unlicense(퍼블릭 도메인), 동봉된 Python 런타임 등은 각자의 라이선스 | <https://github.com/yt-dlp/yt-dlp> |
+| yt-dlp (`yt-dlp.exe`) | `2026.10.26` | yt-dlp 자체는 Unlicense. 배포용 실행 파일은 GPLv3+ 코드를 포함해 전체가 GPLv3+([yt-dlp의 안내](https://github.com/yt-dlp/yt-dlp/tree/2026.10.26#licensing)). 포함된 구성 요소의 원문은 `licenses/yt-dlp-THIRD_PARTY_LICENSES.txt` | <https://github.com/yt-dlp/yt-dlp/tree/2026.10.26> |
 | mpv_sponsorblock (`scripts/`) | 커밋 `7785c14` | GPL-3.0 (`scripts/LICENSE-sponsorblock.txt`) | <https://github.com/po5/mpv_sponsorblock> |
-| Microsoft Edge WebView2 SDK (`Microsoft.Web.WebView2.*.dll`, `WebView2Loader.dll`) | 1.0.2792.45 | Microsoft WebView2 SDK 라이선스(BSD 형식) | <https://www.nuget.org/packages/Microsoft.Web.WebView2> |
-| .NET 8 런타임(자체 포함 배포) | 8.x | MIT 및 .NET 고지 | <https://github.com/dotnet/runtime> |
+| Microsoft Edge WebView2 SDK (`Microsoft.Web.WebView2.*.dll`, `WebView2Loader.dll`) | 1.0.2792.45 | Microsoft WebView2 SDK 라이선스(BSD 형식). 원문 `licenses/WebView2-LICENSE.txt`, `licenses/WebView2-NOTICE.txt` | <https://www.nuget.org/packages/Microsoft.Web.WebView2> |
+| .NET 8 런타임(자체 포함 배포) | 8.0.33 | MIT 및 .NET 고지. 원문 `licenses/dotnet-*.txt` | <https://github.com/dotnet/runtime> |
 | Tabler Icons (재생 줄 아이콘 15개, `Assets/icons/*.png` — 실행 파일 안에 포함) | `@tabler/icons` 3.51.0 (0.6.1 다음 판부터) | MIT (아래 원문) | <https://github.com/tabler/tabler-icons> |
 | sherpa-onnx (`sherpa-onnx.dll`, `runtimes/win-x64/native/sherpa-onnx-c-api.dll`) — 자막 읽어 주기 | NuGet `org.k2fsa.sherpa.onnx` 2.0.1 (0.6.3부터) | Apache-2.0 | <https://github.com/k2-fsa/sherpa-onnx> |
 | ONNX Runtime (`runtimes/win-x64/native/onnxruntime.dll`) — sherpa-onnx가 씀 | 1.28.2 (0.6.3부터) | MIT | <https://github.com/microsoft/onnxruntime> |
