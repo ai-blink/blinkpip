@@ -12,21 +12,17 @@ public static class ResumeStore
     private const int Max = 300;
     private sealed record Entry(string Path, double Pos);
 
-    private static readonly string PathJson = AppPaths.DataFile("resume.json");
+    private static string PathJson => AppPaths.DataFile("resume.json");
 
     private static List<Entry>? _cache; // 5초마다 저장하므로 읽기는 메모리에서 한다
 
     private static List<Entry> Load()
     {
-        if (_cache != null) return _cache;
-        try
-        {
-            _cache = (JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(PathJson)) ?? new())
-                .Where(e => e != null && !string.IsNullOrWhiteSpace(e.Path) && double.IsFinite(e.Pos) && e.Pos > 0).ToList();
-        }
-        catch { _cache = new(); }
-        return _cache;
+        return _cache ??= (SafeFile.Read<List<Entry>>(PathJson) ?? new())
+            .Where(e => e != null && !string.IsNullOrWhiteSpace(e.Path) && double.IsFinite(e.Pos) && e.Pos > 0).ToList();
     }
+
+    internal static void ForgetCacheForTests() => _cache = null;
 
     private static string Key(string path) => path.Trim();
 
@@ -51,15 +47,7 @@ public static class ResumeStore
         if (list.RemoveAll(x => string.Equals(x.Path, Key(path), StringComparison.OrdinalIgnoreCase)) > 0) Save(list);
     }
 
-    public static void Clear() { _cache = new(); Save(_cache); }
+    public static void Clear() { _cache = new(); Save(_cache); SafeFile.DeleteKept(PathJson); }
 
-    private static void Save(List<Entry> list)
-    {
-        try
-        {
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(PathJson)!);
-            File.WriteAllText(PathJson, JsonSerializer.Serialize(list));
-        }
-        catch { /* 저장 실패는 재생에 영향 없음 */ }
-    }
+    private static void Save(List<Entry> list) => SafeFile.Write(PathJson, JsonSerializer.Serialize(list)); // 저장 실패는 재생에 영향 없음
 }

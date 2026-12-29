@@ -29,7 +29,7 @@ public partial class MainWindow
     private readonly DispatcherTimer _playTick = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private SettingsWindow? _settingsWindow;
     private bool _muted, _isFullscreen, _updatingUi;
-    private string? _resumePath;
+    private readonly ResumeTracker _resume = new(); // 이어 보기에 저장할 영상과 마지막 위치
 
     // mpv 화면이 보이는 동안만 엔진 A(재생 줄이 mpv 를 제어). 웹뷰가 보이면 엔진 B.
     private bool _engineA => MpvHost?.Visibility == Visibility.Visible; // XAML 로딩 중에는 아직 null
@@ -115,6 +115,8 @@ public partial class MainWindow
     private void PlayTick()
     {
         if (_closing || _mpv == null || !_engineA) return;
+        SampleResume();
+        if (_resume.IsDue(DateTime.UtcNow)) WriteResume(); // 앱이 갑자기 꺼져도 5초 안쪽까지는 남게
         double dur = _mpv.GetDuration() ?? 0;
         double pos = _mpv.GetTimePos() ?? 0;
         _updatingUi = true;
@@ -317,16 +319,35 @@ public partial class MainWindow
     private void OnFileEnded(bool eof)
     {
         if (_closing) return;
-        if (eof && _resumePath != null) ResumeStore.Remove(_resumePath); // 끝까지 봤으면 이어 보기 기록을 지운다
-        _resumePath = null;
+        if (eof && _resume.Path != null) ResumeStore.Remove(_resume.Path); // 끝까지 봤으면 이어 보기 기록을 지운다
+        else WriteResume(); // 보다가 다른 영상·OTT 로 넘어갔거나 재생이 끊겼다 — mpv 는 이미 다음 영상이라 받아 둔 위치를 쓴다
+        _resume.End();
+    }
+
+    private void SampleResume()
+    {
+        if (_mpv != null) _resume.Sample(_mpv.GetPath(), _mpv.GetTimePos(), _mpv.GetDuration());
     }
 
     // 지금 보던 위치를 저장한다(끝 근처는 저장하지 않는다)
-    private void SaveResume()
+    private void SaveResume() { SampleResume(); WriteResume(); }
+
+    private void WriteResume()
     {
-        if (_mpv == null || _resumePath == null || !_settings.ResumePlayback) return;
-        double pos = _mpv.GetTimePos() ?? 0, dur = _mpv.GetDuration() ?? 0;
-        if (dur > 0 && pos > 5 && pos < dur - 10) ResumeStore.Set(_resumePath, pos); else ResumeStore.Remove(_resumePath);
+        if (!_settings.ResumePlayback || _resume.Path is not { } path) return;
+        switch (_resume.Decide())
+        {
+            case ResumeAction.Save: ResumeStore.Set(path, _resume.Position); break;
+            case ResumeAction.Remove: ResumeStore.Remove(path); break;
+        }
+    }
+
+    // 깨진 저장 파일을 따로 옮겨 뒀으면 한 번 알린다(SafeFile)
+    private void NotifyKeptFiles()
+    {
+        var names = SafeFile.TakeKept();
+        if (names.Count > 0)
+            ShowToast("저장 파일을 읽지 못해 따로 보관했습니다", string.Join(", ", names), null, "폴더 열기", () => OpenFolder(AppPaths.DataDir));
     }
 
     // ───────── 재생 줄 버튼 ─────────

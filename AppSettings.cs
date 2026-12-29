@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace blinkpip;
 
-/// <summary>설정. LocalAppData\blinkpip\settings.json 에 저장하고, 없거나 깨졌으면 기본값으로 시작한다.</summary>
+/// <summary>설정. LocalAppData\blinkpip\settings.json 에 저장하고, 없거나 깨졌으면 기본값으로 시작한다(깨진 파일은 따로 보관 — SafeFile).</summary>
 public sealed class AppSettings
 {
     // 재생
@@ -47,28 +47,18 @@ public sealed class AppSettings
     public string[] RemoteFavorites { get; set; } = FeatureCatalog.DefaultFavorites.ToArray(); // 리모컨 즐겨찾기 칸(id, 빈 문자열은 빈 칸)
     public string[] MainExtras { get; set; } = Array.Empty<string>();                         // 재생 줄에 올려 둔 기능 id
 
-    private static readonly string PathJson = AppPaths.DataFile("settings.json");
+    private static string PathJson => AppPaths.DataFile("settings.json");
 
     public static AppSettings Load()
     {
-        try
-        {
-            var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(PathJson)) ?? new AppSettings();
-            s.Clamp();
-            return s;
-        }
-        catch { return new AppSettings(); } // 파일이 없거나 깨졌으면 기본값 — 다음 저장 때 덮어쓴다
+        var s = SafeFile.Read<AppSettings>(PathJson);
+        if (s == null) return new AppSettings();
+        s.Clamp();
+        return s;
     }
 
-    public void Save()
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(PathJson)!);
-            File.WriteAllText(PathJson, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
-        }
-        catch { /* 저장 실패는 재생에 영향 없음 */ }
-    }
+    public void Save() => // 저장 실패는 재생에 영향 없음
+        SafeFile.Write(PathJson, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
 
     /// <summary>손으로 고친 값이 범위를 벗어나도 앱이 깨지지 않게 보정한다</summary>
     public void Clamp()

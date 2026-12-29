@@ -26,6 +26,10 @@ public static class AppPaths
 
     public static string DataFile(string fileName) => Path.Combine(DataDir, fileName);
 
+    /// <summary>시험이 사용자의 진짜 설정·기록을 건드리지 않게 다른 폴더를 쓰게 한다</summary>
+    internal static void UseForTests(string dir) =>
+        (DataDir, WebViewDir, ShotDir) = (dir, Path.Combine(dir, "webview"), Path.Combine(dir, "shots"));
+
     /// <summary>App.OnStartup 에서 창을 만들기 전에 한 번 부른다(단일 실행이 확인된 첫 인스턴스만).</summary>
     public static void MigrateLegacy()
     {

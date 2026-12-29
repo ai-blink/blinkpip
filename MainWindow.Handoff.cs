@@ -78,8 +78,10 @@ public partial class MainWindow
         if (_closing || _mpv == null || entry != _mpv.CurrentEntryId || string.IsNullOrEmpty(path) || path != _mpv.GetPath()) return;
         var pending = _pendingHandoff;
         HandoffRequest? request = pending != null && pending.EntryId == entry && pending.Revision == _diagnosticRouteRevision && pending.Request.Url == path ? pending.Request : null;
-        _resumePath = path;
+        double? saved = _settings.ResumePlayback ? ResumeStore.Get(path) : null;
+        _resume.Begin(path, seeking: request?.Time is > 5 || (request?.Time == null && saved is > 5));
         RecentStore.Add(path);
+        NotifyKeptFiles();
         if (!_autoPaused && _mpv.GetPaused()) _mpv.SetPause(false);
         if (_listOpen) RefreshPlaylistRows();
         if (request?.Time is { } requestedTime)
@@ -87,7 +89,7 @@ public partial class MainWindow
             double duration = _mpv.GetDuration() ?? 0;
             _mpv.SeekTo(duration > 0 ? Math.Min(requestedTime, Math.Max(0, duration - .05)) : requestedTime);
         }
-        else if (_settings.ResumePlayback && ResumeStore.Get(path) is { } pos && pos > 5) _mpv.SeekTo(pos);
+        else if (saved is { } pos && pos > 5) _mpv.SeekTo(pos);
         if (request == null) return;
         _pendingHandoff = null;
         if (request.Speed is { } speed) _mpv.SetSpeed(speed);

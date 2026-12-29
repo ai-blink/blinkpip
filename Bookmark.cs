@@ -83,39 +83,23 @@ public static class BookmarkStore
 {
     private sealed record Dto(string Name, string Url, string Mark, string Hex);
 
-    private static readonly string PathJson = AppPaths.DataFile("bookmarks.json");
+    private static string PathJson => AppPaths.DataFile("bookmarks.json");
 
     public static List<Bookmark> Load()
     {
-        try
+        var dtos = SafeFile.Read<List<Dto>>(PathJson);
+        if (dtos == null) return Bookmark.Defaults();
+        // 항목별로 검증한다: 웹 주소가 아니거나 깨진 항목만 버리고 나머지는 살린다
+        var list = new List<Bookmark>();
+        foreach (var d in dtos)
         {
-            var dtos = JsonSerializer.Deserialize<List<Dto>>(File.ReadAllText(PathJson));
-            if (dtos != null)
-            {
-                // 항목별로 검증한다: 웹 주소가 아니거나 깨진 항목만 버리고 나머지는 살린다
-                var list = new List<Bookmark>();
-                foreach (var d in dtos)
-                {
-                    if (d == null || !Bookmark.IsWebUrl(d.Url)) continue;
-                    try { list.Add(new Bookmark(d.Name ?? d.Url, d.Url, d.Mark ?? "", d.Hex ?? "")); }
-                    catch { /* 이 항목만 건너뜀 */ }
-                }
-                return list;
-            }
+            if (d == null || !Bookmark.IsWebUrl(d.Url)) continue;
+            try { list.Add(new Bookmark(d.Name ?? d.Url, d.Url, d.Mark ?? "", d.Hex ?? "")); }
+            catch { /* 이 항목만 건너뜀 */ }
         }
-        catch (FileNotFoundException) { }
-        catch (DirectoryNotFoundException) { }
-        catch { /* 깨진 파일이면 기본 목록으로 시작 — 다음 저장 때 덮어쓴다 */ }
-        return Bookmark.Defaults();
+        return list;
     }
 
-    public static void Save(IEnumerable<Bookmark> items)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(PathJson)!);
-            File.WriteAllText(PathJson, JsonSerializer.Serialize(items.Select(b => new Dto(b.Name, b.Url, b.Mark, b.Hex))));
-        }
-        catch { /* 저장 실패는 재생에 영향 없음 */ }
-    }
+    public static void Save(IEnumerable<Bookmark> items) => // 저장 실패는 재생에 영향 없음
+        SafeFile.Write(PathJson, JsonSerializer.Serialize(items.Select(b => new Dto(b.Name, b.Url, b.Mark, b.Hex))));
 }

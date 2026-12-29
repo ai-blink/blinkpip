@@ -287,6 +287,7 @@ public partial class MainWindow : Window
             () => Dispatcher.BeginInvoke(ShowRejectedRequest));
         if (App.StartupArg is { } arg) OpenExternal(arg);
         if (App.StartupError is { } startupError) SetStatus(startupError);
+        NotifyKeptFiles(); // MainWindow.Playback.cs
     }
 
     private void SetStatus(string msg) => StatusText.Text = msg;
