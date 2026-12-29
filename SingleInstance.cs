@@ -6,18 +6,19 @@ namespace blinkpip;
 /// <summary>Bounded, current-user IPC; ordinary file opens and validated protocol requests share the receiver.</summary>
 public sealed class SingleInstance : IDisposable
 {
-    private static readonly string Suffix = Environment.UserName.Replace('\\', '_');
-    private static readonly string MutexName = "blinkpip.Single." + Suffix;
-    private static readonly string PipeName = "blinkpip.Pipe." + Suffix;
+    internal static string Suffix { get; set; } = Environment.UserName.Replace('\\', '_'); // 시험은 실행 중인 앱과 섞이지 않게 다른 값을 쓴다
+    private static string MutexName => "blinkpip.Single." + Suffix;
+    private static string PipeName => "blinkpip.Pipe." + Suffix;
+    private const string Rejected = "\u0001rejected"; // 제어 문자가 있어 열기 요청(SafeExternalArgument)과 겹치지 않는다
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
     private readonly CancellationTokenSource _stop = new();
     private Mutex? _mutex;
     private Task? _serverTask;
     public static bool ValidRequest(string raw) => HandoffParser.SafeExternalArgument(raw) &&
         (!HandoffParser.IsProtocol(raw) || HandoffParser.TryParseProtocol(raw, out _, out _));
-    public static bool TrySendToRunning(string path) => ValidRequest(path) && TrySend(path);
-    /// <summary>열 대상 없이 다시 실행했을 때: 떠 있는 창을 앞으로 부른다(빈 줄 = 창 앞으로). 받았으면 true.</summary>
-    public static bool TryActivateRunning() => TrySend("");
+    /// <summary>다시 실행했을 때 떠 있는 창에 넘긴다: 열 대상, 거절 안내, 둘 다 없으면 빈 줄(= 창 앞으로). 받았으면 true.</summary>
+    public static bool TryHandOver(string? argument, string? error) =>
+        TrySend(argument ?? (error != null ? Rejected : ""));
     private static bool TrySend(string path)
     {
         try
@@ -33,7 +34,7 @@ public sealed class SingleInstance : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or TimeoutException or ArgumentException) { return false; }
     }
-    public void StartServer(Action<string> onRequest, Action onActivate)
+    public void StartServer(Action<string> onRequest, Action onActivate, Action onRejected)
     {
         if (_mutex != null || _stop.IsCancellationRequested) return;
         _mutex = new Mutex(true, MutexName, out bool created);
@@ -65,6 +66,7 @@ public sealed class SingleInstance : IDisposable
                     {
                         string raw = StrictUtf8.GetString(data.ToArray());
                         if (raw.Length == 0) onActivate();
+                        else if (raw == Rejected) onRejected();
                         else if (ValidRequest(raw)) onRequest(raw);
                     }
                 }

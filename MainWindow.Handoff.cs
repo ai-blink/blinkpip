@@ -19,6 +19,13 @@ public partial class MainWindow
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
     }
+    // 다시 실행한 쪽이 잘못된 열기 요청을 받아 거절했을 때: 창을 하나 더 띄우는 대신 여기서 알린다. 웹사이트도 보낼 수 있으니 모드는 바꾸지 않는다
+    private void ShowRejectedRequest()
+    {
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        SetStatus(App.RejectedMessage);
+    }
     private void OpenExternal(string raw)
     {
         if (!HandoffParser.SafeExternalArgument(raw)) { SetStatus("열기 요청의 길이 또는 형식이 올바르지 않습니다."); return; }

@@ -15,13 +15,9 @@ public partial class App : System.Windows.Application
     {
         // 첫 번째 인자(옵션이 아닌 것)를 열 대상으로 본다. 연결 프로그램은 "%1" 로 경로 하나를 넘긴다.
         PrepareStartupArgument(e.Args);
-        if (StartupArg != null && SingleInstance.TrySendToRunning(StartupArg))
-        {
-            Shutdown(); // 이미 떠 있는 창이 받았다
-            return;
-        }
-        // 열 대상 없이 다시 실행하면 창을 하나 더 띄우지 않고 떠 있는 창을 앞으로 부른다(두 창이면 전역 단축키가 오류 1409로 겹친다)
-        if (StartupArg == null && StartupError == null && SingleInstance.TryActivateRunning())
+        // 이미 떠 있는 창이 있으면 넘기고 끝낸다: 열 대상, 거절한 요청의 안내, 대상이 없으면 창을 앞으로.
+        // 창을 하나 더 띄우면 전역 단축키가 오류 1409로 겹치고 설정 파일을 서로 덮어쓴다
+        if (SingleInstance.TryHandOver(StartupArg, StartupError))
         {
             Shutdown();
             return;

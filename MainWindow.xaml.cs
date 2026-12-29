@@ -283,7 +283,8 @@ public partial class MainWindow : Window
 
         // 다른 실행(연결 프로그램·더블클릭)이 넘기는 파일을 받고, 실행 인자로 받은 파일이 있으면 연다
         ((App)System.Windows.Application.Current).Instance.StartServer(path => Dispatcher.BeginInvoke(() => OpenExternal(path)),
-            () => Dispatcher.BeginInvoke(BringToFront));
+            () => Dispatcher.BeginInvoke(BringToFront),
+            () => Dispatcher.BeginInvoke(ShowRejectedRequest));
         if (App.StartupArg is { } arg) OpenExternal(arg);
         if (App.StartupError is { } startupError) SetStatus(startupError);
     }
