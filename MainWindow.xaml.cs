@@ -206,7 +206,7 @@ public partial class MainWindow : Window
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
         Closed += MainWindow_Closed;
-        _tick.Tick += (_, _) => { AutoDodgeTick(); WallpaperPauseTick(); OverlayTick(); };
+        _tick.Tick += (_, _) => { AutoDodgeTick(); WallpaperPauseTick(); OverlayTick(); KeepExitOverlayOnTop(); };
         PreviewKeyDown += OttKeyBridge;
         PreviewKeyDown += ShortcutKeyBridge;
         LocationChanged += (_, _) => PositionPipExtras();
@@ -696,6 +696,7 @@ public partial class MainWindow : Window
         _dodged = false;
         NativeMethods.SetClickThrough(_hwnd, on, alpha: 185);
         UpdateTimer();
+        UpdateExitOverlay(); // MainWindow.ExitModes.cs
     }
 
     // 투과 모드에서 커서가 창 위에 오면 반대쪽 모서리로 피한다 (모두 픽셀 좌표)
@@ -764,6 +765,7 @@ public partial class MainWindow : Window
         Topmost = false;
         _mpv?.SetLoop(true);
         UpdateTimer();
+        UpdateExitOverlay();
     }
 
     private void ExitWallpaper()
@@ -777,6 +779,7 @@ public partial class MainWindow : Window
         _mpv?.SetLoop(false);
         if (_autoPaused) { _autoPaused = false; _mpv?.SetPause(false); } // 풀스크린 앱 때문에 멈춘 채로 남지 않게
         UpdateTimer();
+        UpdateExitOverlay();
     }
 
     // 배경화면 모드에서 다른 앱이 전체화면이면 일시정지, 끝나면 재생
@@ -1025,6 +1028,7 @@ public partial class MainWindow : Window
                                    NativeMethods.HOTKEY_ID_SUB_UP, NativeMethods.HOTKEY_ID_SUB_DOWN, NativeMethods.HOTKEY_ID_LOCK })
             NativeMethods.UnregisterHotKey(_hwnd, id);
         if (_isWallpaperMode) ExitWallpaper(); // 부모가 바탕화면인 채로 파괴되지 않게
+        _exitOverlay?.Close(); // Owner 가 없어 직접 닫는다 — 남으면 앱이 끝나지 않는다
     }
 
     private void MainWindow_Closed(object? sender, EventArgs e)

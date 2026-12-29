@@ -13,9 +13,10 @@ public partial class MainWindow
         };
     }
 
-    // 열 대상 없이 앱을 다시 실행했을 때 SingleInstance 가 부른다
+    // 열 대상 없이 앱을 다시 실행했을 때 SingleInstance 가 부른다. 클릭 투과·배경화면이면 끄고 보통 창(PIP)으로 돌아온다
     private void BringToFront()
     {
+        LeaveUntouchableModes(); // MainWindow.ExitModes.cs
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
     }
