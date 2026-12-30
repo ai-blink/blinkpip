@@ -11,6 +11,7 @@
 - **자막 읽기 기록 스위치와 지우기 단추**: 설정 → 오디오·자막.
 - 앱 본체 시험(`tests/blinkpip.Tests`).
 - 배포 폴더에 `LICENSE`(GPL-3.0)와 제3자 고지 원문(`licenses/`)이 자동으로 들어간다. yt-dlp 실행 파일의 라이선스 표기를 GPLv3+로 바로잡았다.
+- 빠져 있던 sherpa-onnx(안에 들어간 구성 요소 포함)·ONNX Runtime·C#/WinRT·Windows SDK·.NET 예외 파일의 고지 원문을 넣고, libmpv·yt-dlp의 소스 안내를 확인한 사실대로 고쳤다.
 
 ### 바뀜
 - 자막 읽기의 소리·글 기록(`tts-clips`, `tts-log.txt`)은 기본으로 남기지 않는다. 이미 쌓인 기록은 그대로 두며 «기록 지우기»로 지운다.

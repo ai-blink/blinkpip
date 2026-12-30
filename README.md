@@ -99,7 +99,7 @@ node --test extension/test/*.test.js
    ```powershell
    dotnet publish C:\ai\projects\blinkpip\blinkpip.csproj -c Release -r win-x64 --self-contained true -o <출력 폴더>\blinkpip
    ```
-   출력 폴더에 `LICENSE`(GPL-3.0), `README.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `licenses/`(제3자 고지 원문)가 함께 들어갔는지 보고 `blinkpip-<버전>-win-x64.zip`으로 묶는다. .NET·WebView2·yt-dlp 판이 바뀌면 `licenses/`의 원문도 그 판의 것으로 바꾼다.
+   출력 폴더에 `LICENSE`(GPL-3.0), `README.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `licenses/`(제3자 고지 원문)가 함께 들어갔는지 보고 `blinkpip-<버전>-win-x64.zip`으로 묶는다. .NET·WebView2·yt-dlp·libmpv·sherpa-onnx(ONNX Runtime 포함) 판이 바뀌면 `licenses/`의 원문과 `THIRD_PARTY_NOTICES.md`의 판·주소도 그 판의 것으로 바꾼다.
 4. 푸시 후 `gh release create v<버전> <zip> --title "blinkpip <버전>" --notes-file <해당 버전 패치 노트>`.
 
 ## 재생 줄과 부가 기능

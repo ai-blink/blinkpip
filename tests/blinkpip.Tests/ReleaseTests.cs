@@ -15,7 +15,18 @@ internal static class ReleaseTests
         {
             foreach (string f in new[] { "LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "CHANGELOG.md", @"scripts\LICENSE-sponsorblock.txt",
                          @"licenses\WebView2-LICENSE.txt", @"licenses\WebView2-NOTICE.txt", @"licenses\dotnet-runtime-LICENSE.txt",
-                         @"licenses\dotnet-runtime-THIRD-PARTY-NOTICES.txt", @"licenses\dotnet-windowsdesktop-LICENSE.txt", @"licenses\yt-dlp-THIRD_PARTY_LICENSES.txt" })
+                         @"licenses\dotnet-runtime-THIRD-PARTY-NOTICES.txt", @"licenses\dotnet-windowsdesktop-LICENSE.txt", @"licenses\yt-dlp-THIRD_PARTY_LICENSES.txt",
+                         @"licenses\sherpa-onnx-LICENSE.txt", @"licenses\sherpa-onnx-kaldi-native-fbank-LICENSE.txt", @"licenses\sherpa-onnx-kissfft-COPYING.txt",
+                         @"licenses\sherpa-onnx-kissfft-BSD-3-Clause.txt", @"licenses\sherpa-onnx-kissfft-Unlicense.txt", @"licenses\sherpa-onnx-kaldi-decoder-LICENSE.txt",
+                         @"licenses\sherpa-onnx-kaldifst-LICENSE.txt", @"licenses\sherpa-onnx-kaldifst-basic-filebuf-NOTICE.txt", @"licenses\sherpa-onnx-openfst-COPYING.txt",
+                         @"licenses\sherpa-onnx-openfst-AUTHORS.txt", @"licenses\sherpa-onnx-simple-sentencepiece-LICENSE.txt", @"licenses\sherpa-onnx-simple-sentencepiece-darts-NOTICE.txt",
+                         @"licenses\sherpa-onnx-simple-sentencepiece-threadpool-NOTICE.txt", @"licenses\sherpa-onnx-hclust-cpp-LICENSE.txt", @"licenses\sherpa-onnx-utf8proc-LICENSE.md",
+                         @"licenses\sherpa-onnx-eigen-COPYING.MPL2.txt", @"licenses\sherpa-onnx-eigen-COPYING.BSD.txt", @"licenses\sherpa-onnx-eigen-COPYING.APACHE.txt",
+                         @"licenses\sherpa-onnx-eigen-COPYING.MINPACK.txt", @"licenses\sherpa-onnx-eigen-COPYING.README.txt", @"licenses\sherpa-onnx-nlohmann-json-LICENSE.txt",
+                         @"licenses\onnxruntime-LICENSE.txt", @"licenses\onnxruntime-ThirdPartyNotices.txt", @"licenses\CsWinRT-LICENSE.txt",
+                         @"licenses\CsWinRT-NOTICE.txt", @"licenses\windows-sdk-LICENSE.rtf", @"licenses\dotnet-library-LICENSE.htm",
+                         @"licenses\dotnet-license-information-windows.md", @"licenses\dotnet-wpf-THIRD-PARTY-NOTICES.txt", @"licenses\mpv-Copyright.txt",
+                         @"licenses\ffmpeg-LICENSE.md" })
                 True(File.Exists(Out(f)) && new FileInfo(Out(f)).Length > 0, f + " 없음");
             True(File.ReadAllText(Out("LICENSE")).Contains("GNU GENERAL PUBLIC LICENSE"), "LICENSE 내용");
         });
