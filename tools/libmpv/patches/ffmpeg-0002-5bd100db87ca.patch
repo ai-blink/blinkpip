@@ -1,0 +1,31 @@
+From 5bd100db87cae42a01fbf2b8e6b47c0166a89144 Mon Sep 17 00:00:00 2001
+From: Michael Niedermayer <michael@niedermayer.cc>
+Date: Wed, 23 Dec 2026 05:39:59 +0100
+Subject: [PATCH] avformat/dashdec: return AVERROR_EXIT when reading a packet
+ is interrupted
+
+dash_read_packet() returned success with an empty packet, and
+av_read_frame() called it again forever.
+
+Fixes: infinite loop
+
+Found during review of the fix for the security report ANT-2026-760VQCHQ
+
+Infinite loop Replicated through API
+---
+ libavformat/dashdec.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libavformat/dashdec.c b/libavformat/dashdec.c
+index 8b01476b5817b..9f8f9cd88e9ec 100644
+--- a/libavformat/dashdec.c
++++ b/libavformat/dashdec.c
+@@ -2627,7 +2627,7 @@ static int dash_read_packet(AVFormatContext *s, AVPacket *pkt)
+             return FFERROR_REDO;
+         }
+     }
+-    return ret;
++    return ret ? ret : AVERROR_EXIT;
+ }
+ 
+ static int dash_close(AVFormatContext *s)

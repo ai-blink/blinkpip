@@ -1,0 +1,32 @@
+From 27063220bfe8be10ce62e724fc2427c7faf76cc6 Mon Sep 17 00:00:00 2001
+From: Michael Niedermayer <michael@niedermayer.cc>
+Date: Wed, 9 Dec 2026 22:38:19 +0100
+Subject: [PATCH] avformat/dashdec: drop packets of streams the representation
+ did not have when it was opened
+
+Fixes: Assertion pkt->stream_index < (unsigned)s->nb_streams && "Invalid stream index.\n" failed at libavformat/demux.c
+Fixes: q1WnKqiwdotY
+Fixes: ANT-2026-760VQCHQ
+
+Found-by: Anthropic's OSS Scanner
+
+Assertion failure Replicated through UnModified FFmpeg
+---
+ libavformat/dashdec.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/libavformat/dashdec.c b/libavformat/dashdec.c
+index 9f8f9cd88e9ec..1d418e5ba4c13 100644
+--- a/libavformat/dashdec.c
++++ b/libavformat/dashdec.c
+@@ -2605,6 +2605,10 @@ static int dash_read_packet(AVFormatContext *s, AVPacket *pkt)
+     while (!ff_check_interrupt(c->interrupt_callback) && !ret) {
+         ret = av_read_frame(cur->ctx, pkt);
+         if (ret >= 0) {
++            if (pkt->stream_index >= cur->nb_assoc_stream) {
++                av_packet_unref(pkt);
++                continue;
++            }
+             /* If we got a packet, return it */
+             AVRational tb = cur->ctx->streams[pkt->stream_index]->time_base;
+             int64_t ts = pkt->pts != AV_NOPTS_VALUE ? pkt->pts : pkt->dts;
