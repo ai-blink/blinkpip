@@ -59,6 +59,7 @@ WPF(.NET 8) 하이브리드 미디어 플레이어. 한 개의 보더리스 창 
 | `SafeFile.cs`, `ResumeTracker.cs` | 저장 파일 안전 쓰기(임시 파일 뒤 교체)와 깨진 파일 보관, 이어 보기 위치를 저장·삭제할 때의 판단 |
 | `ExitOverlay.cs`, `MainWindow.ExitModes.cs` | 클릭 투과·배경화면의 «끄기» 단추 |
 | `SubtitleRecords.cs` | 자막 읽기 진단 기록(기본 끔)과 지우기 |
+| `tools/libmpv/` | `libmpv-2.dll` 빌드 스크립트·고정 목록·시험 |
 | `tests/blinkpip.Tests` | 앱 본체 시험(외부 패키지 없는 실행형, 창을 띄우지 않음) |
 | `MediaFiles.cs`, `MediaSession.cs`, `FileAssociation.cs`, `SingleInstance.cs` | 미디어 확장자·폴더 목록·m3u, 윈도우 미디어 컨트롤 연동, 연결 프로그램, 단일 실행(다시 실행하면 새 창 대신 떠 있는 창을 앞으로 — 두 창이면 전역 단축키가 오류 1409로 겹친다) |
 | `ThemeManager.cs`, `Themes/Dark.xaml` | 색 테마(A/B/C)와 어두운 테마 스타일 |
@@ -70,7 +71,7 @@ WPF(.NET 8) 하이브리드 미디어 플레이어. 한 개의 보더리스 창 
 
 프로젝트 루트에 직접 둔다(`.gitignore`로 제외). 빌드 때 출력 폴더로 복사된다. 없으면 빌드 경고가 난다.
 
-- `libmpv-2.dll` — 64비트. [shinchiro/mpv-winbuild-cmake](https://github.com/shinchiro/mpv-winbuild-cmake/releases) 의 `mpv-dev-x86_64-*.7z` 안에 있다. (실측: 20261021 빌드, 115 MB. 7-Zip이 없으면 윈도우 기본 `tar -xf`로도 풀린다)
+- `libmpv-2.dll` — 64비트. 소스에서 직접 빌드한다([tools/libmpv/README.md](tools/libmpv/README.md)). mpv v0.42.0 + FFmpeg release/9.1, 약 58MB.
 - `yt-dlp.exe` — [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp/releases) 릴리스. (실측: 2026.10.26, 릴리스의 `SHA2-256SUMS`와 대조해 받는다)
 - WebView2 런타임(윈도우 11 기본 포함), SponsorBlock용 Python(`PATH` 또는 `C:\Python3xx`).
 - `scripts/` — [po5/mpv_sponsorblock](https://github.com/po5/mpv_sponsorblock) 사본(GPL-3.0, 커밋 `7785c14`, 저장소에 포함). 출처는 `scripts/SOURCE.txt`, 라이선스는 `scripts/LICENSE-sponsorblock.txt`. 빌드 때 출력 폴더로 복사된다.
@@ -100,7 +101,8 @@ node --test extension/test/*.test.js
    dotnet publish C:\ai\projects\blinkpip\blinkpip.csproj -c Release -r win-x64 --self-contained true -o <출력 폴더>\blinkpip
    ```
    출력 폴더에 `LICENSE`(GPL-3.0), `README.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `licenses/`(제3자 고지 원문)가 함께 들어갔는지 보고 `blinkpip-<버전>-win-x64.zip`으로 묶는다. .NET·WebView2·yt-dlp·libmpv·sherpa-onnx(ONNX Runtime 포함) 판이 바뀌면 `licenses/`의 원문과 `THIRD_PARTY_NOTICES.md`의 판·주소도 그 판의 것으로 바꾼다.
-4. 푸시 후 `gh release create v<버전> <zip> --title "blinkpip <버전>" --notes-file <해당 버전 패치 노트>`.
+4. `tools/libmpv/make-source-bundle.sh`로 대응 소스 묶음 `libmpv-2-source-blinkpip-<버전>.tar`를 만든다. `libmpv-2.dll`을 바꾸지 않았어도 릴리스마다 함께 올린다.
+5. 푸시 후 `gh release create v<버전> <zip> <대응 소스 tar> --title "blinkpip <버전>" --notes-file <해당 버전 패치 노트>`.
 
 ## 재생 줄과 부가 기능
 

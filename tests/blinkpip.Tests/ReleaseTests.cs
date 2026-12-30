@@ -25,8 +25,9 @@ internal static class ReleaseTests
                          @"licenses\sherpa-onnx-eigen-COPYING.MINPACK.txt", @"licenses\sherpa-onnx-eigen-COPYING.README.txt", @"licenses\sherpa-onnx-nlohmann-json-LICENSE.txt",
                          @"licenses\onnxruntime-LICENSE.txt", @"licenses\onnxruntime-ThirdPartyNotices.txt", @"licenses\CsWinRT-LICENSE.txt",
                          @"licenses\CsWinRT-NOTICE.txt", @"licenses\windows-sdk-LICENSE.rtf", @"licenses\dotnet-library-LICENSE.htm",
-                         @"licenses\dotnet-license-information-windows.md", @"licenses\dotnet-wpf-THIRD-PARTY-NOTICES.txt", @"licenses\mpv-Copyright.txt",
-                         @"licenses\ffmpeg-LICENSE.md" })
+                         @"licenses\dotnet-license-information-windows.md", @"licenses\dotnet-wpf-THIRD-PARTY-NOTICES.txt", @"licenses\libmpv\mpv-Copyright.txt",
+                         @"licenses\libmpv\ffmpeg-LICENSE.md", @"licenses\libmpv\libiconv-COPYING.LIB.txt",
+                         @"licenses\libmpv\gcc-runtime-COPYING.RUNTIME.txt", @"licenses\libmpv\mingw-w64-runtime-COPYING.txt" })
                 True(File.Exists(Out(f)) && new FileInfo(Out(f)).Length > 0, f + " 없음");
             True(File.ReadAllText(Out("LICENSE")).Contains("GNU GENERAL PUBLIC LICENSE"), "LICENSE 내용");
         });
